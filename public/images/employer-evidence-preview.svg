@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 680" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Illustrative ProofWork employer evidence preview</title>
+  <desc id="description">A sample employer-facing view connecting a learner's project evidence, self-described skills, and an independent review. The preview does not show real candidate data or scores.</desc>
+  <defs>
+    <linearGradient id="canvas" x1="38" y1="22" x2="1002" y2="658" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172438"/>
+      <stop offset="1" stop-color="#0A101B"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#66E8D1"/>
+      <stop offset="1" stop-color="#25BFAE"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#B19AFF"/>
+      <stop offset="1" stop-color="#7951E8"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="1040" height="680" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#02050A" flood-opacity=".4"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="850" cy="114" rx="142" ry="105" fill="#6D35E8" fill-opacity=".22" filter="url(#glow)"/>
+  <ellipse cx="164" cy="566" rx="178" ry="94" fill="#2DD4BF" fill-opacity=".13" filter="url(#glow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="36" y="30" width="968" height="620" rx="28" fill="url(#canvas)" stroke="#FFFFFF" stroke-opacity=".15"/>
+    <path d="M37 104h966" stroke="#FFFFFF" stroke-opacity=".11"/>
+    <circle cx="76" cy="68" r="6" fill="#FF7D79"/>
+    <circle cx="98" cy="68" r="6" fill="#F5C45D"/>
+    <circle cx="120" cy="68" r="6" fill="#55D6B1"/>
+    <rect x="160" y="51" width="198" height="34" rx="17" fill="#FFFFFF" fill-opacity=".06"/>
+    <path d="M179 61h14v14h-14z" rx="4" fill="url(#mint)"/>
+    <path d="m182.5 68 2.5 2.5 5-5" stroke="#07111B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="204" y="73" fill="#E9EEF5" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600">ProofWork · employer preview</text>
+    <rect x="816" y="52" width="154" height="32" rx="16" fill="#211D37" stroke="#9A7BF0" stroke-opacity=".36"/>
+    <circle cx="834" cy="68" r="4" fill="#A88BFF"/>
+    <text x="846" y="72" fill="#D9CEFF" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">ILLUSTRATIVE PREVIEW</text>
+
+    <text x="78" y="146" fill="#70E5D1" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">SHARED WITH LEARNER CONSENT</text>
+    <text x="78" y="181" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="650" letter-spacing="-.4">Evidence behind practical skills</text>
+    <text x="78" y="204" fill="#AAB5C5" font-family="Inter,Arial,sans-serif" font-size="13">A sample view of project work and review context.</text>
+
+    <rect x="78" y="229" width="562" height="328" rx="20" fill="#F7F9FC"/>
+    <rect x="102" y="253" width="56" height="56" rx="17" fill="#DDF8F2"/>
+    <circle cx="130" cy="274" r="9" stroke="#138C80" stroke-width="2.4"/>
+    <path d="M113 298c2.7-8 8.2-12 17-12s14.3 4 17 12" stroke="#138C80" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="176" y="273" fill="#747D8A" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">ROLE LENS</text>
+    <text x="176" y="296" fill="#101827" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="650">Frontend development</text>
+    <rect x="483" y="262" width="132" height="29" rx="14.5" fill="#E4F8F4"/>
+    <circle cx="500" cy="276.5" r="4" fill="#159688"/>
+    <text x="511" y="280" fill="#126E67" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="650">Learner-controlled</text>
+    <path d="M102 328h514" stroke="#E1E6ED"/>
+    <text x="104" y="355" fill="#727C89" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">EXAMPLE COMPETENCIES</text>
+
+    <rect x="102" y="371" width="514" height="45" rx="11" fill="#FFFFFF" stroke="#E7EBF0"/>
+    <circle cx="124" cy="393.5" r="9" fill="#EAF8F5"/>
+    <path d="m120 393 2.7 2.7 5.3-5.5" stroke="#158B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="145" y="397" fill="#273345" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="550">Technical execution</text>
+    <rect x="492" y="382" width="106" height="23" rx="11.5" fill="#F2F4F7"/>
+    <text x="505" y="397" fill="#647084" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="600">Evidence linked</text>
+
+    <rect x="102" y="426" width="514" height="45" rx="11" fill="#FFFFFF" stroke="#E7EBF0"/>
+    <circle cx="124" cy="448.5" r="9" fill="#EAF8F5"/>
+    <path d="m120 448 2.7 2.7 5.3-5.5" stroke="#158B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="145" y="452" fill="#273345" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="550">Problem solving</text>
+    <rect x="492" y="437" width="106" height="23" rx="11.5" fill="#F2F4F7"/>
+    <text x="505" y="452" fill="#647084" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="600">Evidence linked</text>
+
+    <rect x="102" y="481" width="514" height="45" rx="11" fill="#FFFFFF" stroke="#E7EBF0"/>
+    <circle cx="124" cy="503.5" r="9" fill="#EAF8F5"/>
+    <path d="m120 503 2.7 2.7 5.3-5.5" stroke="#158B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="145" y="507" fill="#273345" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="550">Accessibility</text>
+    <rect x="492" y="492" width="106" height="23" rx="11.5" fill="#F2F4F7"/>
+    <text x="505" y="507" fill="#647084" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="600">Evidence linked</text>
+
+    <rect x="660" y="229" width="310" height="328" rx="20" fill="#131B29" stroke="#FFFFFF" stroke-opacity=".10"/>
+    <text x="684" y="265" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="650">Evidence trail</text>
+    <text x="684" y="286" fill="#9CA8B8" font-family="Inter,Arial,sans-serif" font-size="11">Work stays connected to its context.</text>
+
+    <path d="M702 326v151" stroke="#6D35E8" stroke-opacity=".62" stroke-width="2" stroke-dasharray="4 6"/>
+    <circle cx="702" cy="330" r="13" fill="#123B3A" stroke="#2DD4BF" stroke-opacity=".48"/>
+    <path d="M697 330h10m-5-5v10" stroke="#74E4D1" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="729" y="328" fill="#ECF2F7" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600">Project work</text>
+    <text x="729" y="347" fill="#9CA8B8" font-family="Inter,Arial,sans-serif" font-size="10">Versioned submission and evidence</text>
+
+    <circle cx="702" cy="399" r="13" fill="#25203D" stroke="#A88BFF" stroke-opacity=".52"/>
+    <path d="M696 399h12M702 393v12" stroke="#C7B7FF" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="729" y="397" fill="#ECF2F7" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600">Learner-described skills</text>
+    <text x="729" y="416" fill="#9CA8B8" font-family="Inter,Arial,sans-serif" font-size="10">Clearly marked as self-declared</text>
+
+    <circle cx="702" cy="468" r="13" fill="#1D2934" stroke="#8FA2B2" stroke-opacity=".48"/>
+    <path d="M698 463h8v10h-8zM700 461h4" stroke="#CBD4DE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="729" y="466" fill="#ECF2F7" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600">Independent human review</text>
+    <text x="729" y="485" fill="#9CA8B8" font-family="Inter,Arial,sans-serif" font-size="10">Feedback grounded in submitted work</text>
+
+    <rect x="78" y="578" width="892" height="45" rx="13" fill="#FFFFFF" fill-opacity=".045" stroke="#FFFFFF" stroke-opacity=".09"/>
+    <path d="M101 592.5v-2a7 7 0 0 1 14 0v2m-16 0h18v13h-18z" stroke="#76E4D3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="130" y="601" fill="#DCE5EE" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="550">Private by default</text>
+    <circle cx="285" cy="600.5" r="2" fill="#A88BFF"/>
+    <text x="301" y="601" fill="#AAB5C5" font-family="Inter,Arial,sans-serif" font-size="11">A learner chooses what to share.</text>
+    <text x="933" y="601" fill="#A88BFF" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="650" text-anchor="end">SAMPLE</text>
+  </g>
+</svg>

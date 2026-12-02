@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { saveAssessmentDraft, submitAssessmentReview } from "@/features/assessment/workflow-actions";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/database";
-import { assessorReview, assessmentRole, challengeEvidence, challengeSubmission, competencyRating, learnerProject, projectSubmission, rubricCriterion, rubricVersion, submissionEvidence, verificationRequest } from "@/lib/database/schema";
+import { assessorReview, assessmentRole, challengeEvidence, challengeSubmission, competencyRating, learnerProject, professionalVerification, projectSubmission, rubricCriterion, rubricVersion, submissionEvidence, verificationRequest } from "@/lib/database/schema";
 
 export const metadata: Metadata = { title: "Evidence review" };
 
@@ -20,6 +20,10 @@ export default async function EvidenceReviewPage({ params, searchParams }: {
 }) {
   const session = await requireRole(["assessor"]);
   if (!db) throw new Error("Assessment reviews require a configured database.");
+  const [qualification] = await db.select({ id: professionalVerification.id }).from(professionalVerification)
+    .where(and(eq(professionalVerification.userId, session.user.id), eq(professionalVerification.kind, "assessor"),
+      eq(professionalVerification.status, "approved"))).limit(1);
+  if (!qualification) notFound();
   const { reviewId } = await params;
   const [data] = await db.select({ review: assessorReview, request: verificationRequest, role: assessmentRole, rubric: rubricVersion })
     .from(assessorReview).innerJoin(verificationRequest, eq(assessorReview.requestId, verificationRequest.id))

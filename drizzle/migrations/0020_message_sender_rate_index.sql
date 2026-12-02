@@ -1,0 +1,1 @@
+CREATE INDEX "direct_message_sender_created_idx" ON "direct_message" USING btree ("sender_id","created_at");

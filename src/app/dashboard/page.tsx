@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { desc, eq, inArray } from "drizzle-orm";
-import { ArrowRight, BriefcaseBusiness, ClipboardCheck, FileCheck2, Plus } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, ClipboardCheck, FileCheck2, Plus, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WorkspaceMenu } from "@/components/dashboard/workspace-menu";
@@ -56,6 +56,8 @@ export default async function LearnerDashboardPage({ searchParams }: { searchPar
           ))}
         </div>
         <Link href="/dashboard/tasks" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-100 bg-accent-50/60 p-4 transition hover:border-accent-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"><div><p className="font-semibold">Employer task invitations</p><p className="mt-1 text-sm text-surface-600">Review optional role tasks and share a response if you choose.</p></div><span className="inline-flex items-center gap-2 text-sm font-semibold text-accent-800">{openTaskCount ? `${openTaskCount} need${openTaskCount === 1 ? "s" : ""} your response` : "View tasks"}<ArrowRight className="size-4" /></span></Link>
+        <Link href="/dashboard/passport" className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-200 bg-white p-4 transition hover:border-accent-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-lg bg-accent-50 text-accent-800"><ShieldCheck className="size-4" /></span><div><p className="font-semibold">Skills Passport</p><p className="mt-1 text-sm text-surface-600">Review your skills, submitted work, and approved assessment records.</p></div></div><span className="inline-flex items-center gap-2 text-sm font-semibold text-accent-800">Open Passport <ArrowRight className="size-4" /></span></Link>
+        <Link href="/dashboard/opportunities" className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-200 bg-white p-4 transition hover:border-accent-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-lg bg-accent-50 text-accent-800"><BriefcaseBusiness className="size-4" /></span><div><p className="font-semibold">Explore opportunities</p><p className="mt-1 text-sm text-surface-600">Find approved listings and apply when they fit your goals.</p></div></div><span className="inline-flex items-center gap-2 text-sm font-semibold text-accent-800">Browse roles <ArrowRight className="size-4" /></span></Link>
         <section id="projects" className="mt-9" aria-labelledby="projects-heading">
           <div className="mb-5 flex items-end justify-between gap-4"><div><h2 id="projects-heading" className="text-xl font-semibold tracking-tight">Your projects</h2><p className="mt-1 text-sm text-surface-500">Each project can have multiple immutable submission versions.</p></div><span className="hidden rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-600 sm:inline-flex">{projects.length} {projects.length === 1 ? "project" : "projects"}</span></div>
           {projects.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

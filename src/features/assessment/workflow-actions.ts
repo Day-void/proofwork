@@ -12,6 +12,9 @@ import { transactionalDb } from "@/lib/database/transaction";
 import {
   assessorCalibration,
   assessorReview,
+  auditLog,
+  notification,
+  notificationPreference,
   aiAnalysisJob,
   assessmentRole,
   challengeEvidence,
@@ -20,11 +23,13 @@ import {
   rubricCriterion,
   rubricVersion,
   platformSetting,
+  professionalVerification,
   submissionEvidence,
   user,
   verificationRequest,
   type CalibrationAnswer,
 } from "@/lib/database/schema";
+import { notificationValues } from "@/features/notifications/service";
 
 function database() {
   if (!db) throw new Error("The database is not configured.");
@@ -39,30 +44,51 @@ function transactionDatabase() {
 }
 
 export async function assignAssessor(formData: FormData) {
-  await requireRole(["admin"]);
+  const actor = await requireRole(["admin"]);
   const values = z.object({ requestId: z.string().min(1).max(100), assessorId: z.string().min(1).max(100) }).parse({
     requestId: formData.get("requestId"), assessorId: formData.get("assessorId"),
   });
-  const store = database();
-  const [request] = await store.select({ request: verificationRequest, roleActive: assessmentRole.active, rubricStatus: rubricVersion.status })
-    .from(verificationRequest)
-    .innerJoin(assessmentRole, eq(verificationRequest.roleId, assessmentRole.id))
-    .innerJoin(rubricVersion, eq(verificationRequest.rubricVersionId, rubricVersion.id))
-    .where(and(eq(verificationRequest.id, values.requestId), eq(verificationRequest.status, "submitted"))).limit(1);
-  const [assessor] = await store.select({ id: user.id, role: user.role }).from(user).where(eq(user.id, values.assessorId)).limit(1);
-  if (!request || !request.roleActive || request.rubricStatus !== "published" || assessor?.role !== "assessor") {
-    throw new Error("This request or assessor is not eligible for assignment.");
-  }
-  const [calibration] = await store.select({ status: assessorCalibration.status }).from(assessorCalibration)
-    .where(and(eq(assessorCalibration.assessorId, values.assessorId), eq(assessorCalibration.rubricVersionId, request.request.rubricVersionId))).limit(1);
-  if (calibration?.status !== "approved") throw new Error("The assessor must complete calibration for this rubric before assignment.");
-  if (request.request.learnerId === values.assessorId) throw new Error("Assessors cannot review their own submissions.");
-  const [existing] = await store.select({ id: assessorReview.id }).from(assessorReview)
-    .where(and(eq(assessorReview.requestId, values.requestId), eq(assessorReview.assessorId, values.assessorId))).limit(1);
-  if (existing) throw new Error("This assessor has already been assigned to the request.");
-  await store.insert(assessorReview).values({
-    id: crypto.randomUUID(), requestId: values.requestId, assessorId: values.assessorId,
-    status: "assigned", conflictStatus: "pending",
+  database();
+  await transactionDatabase().transaction(async (tx) => {
+    const [request] = await tx.select({ request: verificationRequest, roleActive: assessmentRole.active, rubricStatus: rubricVersion.status })
+      .from(verificationRequest)
+      .innerJoin(assessmentRole, eq(verificationRequest.roleId, assessmentRole.id))
+      .innerJoin(rubricVersion, eq(verificationRequest.rubricVersionId, rubricVersion.id))
+      .where(and(eq(verificationRequest.id, values.requestId), eq(verificationRequest.status, "submitted")))
+      .for("update", { of: verificationRequest }).limit(1);
+    const [qualification] = await tx.select({ id: professionalVerification.id }).from(professionalVerification)
+      .where(and(eq(professionalVerification.userId, values.assessorId), eq(professionalVerification.kind, "assessor"),
+        eq(professionalVerification.status, "approved"))).for("update").limit(1);
+    const [assessor] = await tx.select({ id: user.id, role: user.role, disabled: user.disabled }).from(user)
+      .where(eq(user.id, values.assessorId)).for("update").limit(1);
+    if (!request || !request.roleActive || request.rubricStatus !== "published" || assessor?.role !== "assessor" || assessor.disabled) {
+      throw new Error("This request or assessor is not eligible for assignment.");
+    }
+    if (!qualification) throw new Error("The assessor must have an approved professional qualification before assignment.");
+    const [calibration] = await tx.select({ status: assessorCalibration.status }).from(assessorCalibration)
+      .where(and(eq(assessorCalibration.assessorId, values.assessorId), eq(assessorCalibration.rubricVersionId, request.request.rubricVersionId))).limit(1);
+    if (calibration?.status !== "approved") throw new Error("The assessor must complete calibration for this rubric before assignment.");
+    if (request.request.learnerId === values.assessorId) throw new Error("Assessors cannot review their own submissions.");
+    const [existing] = await tx.select({ id: assessorReview.id }).from(assessorReview)
+      .where(and(eq(assessorReview.requestId, values.requestId), eq(assessorReview.assessorId, values.assessorId))).limit(1);
+    if (existing) throw new Error("This assessor has already been assigned to the request.");
+    await tx.insert(assessorReview).values({
+      id: crypto.randomUUID(), requestId: values.requestId, assessorId: values.assessorId,
+      status: "assigned", conflictStatus: "pending",
+    });
+    await tx.insert(auditLog).values({ id: crypto.randomUUID(), actorId: actor.user.id, action: "assessor_assigned", targetType: "verification_request", targetId: values.requestId, details: { assessorId: values.assessorId } });
+    const [preference] = await tx.select({ enabled: notificationPreference.enabled }).from(notificationPreference)
+      .where(and(eq(notificationPreference.userId, values.assessorId), eq(notificationPreference.category, "assessment"))).limit(1);
+    if (preference?.enabled !== false) {
+      await tx.insert(notification).values(notificationValues({
+        userId: values.assessorId,
+        category: "assessment",
+        title: "Assessment review assigned",
+        body: "A new review has been assigned to you. Check for conflicts before opening any submission evidence.",
+        href: "/assessor",
+        dedupeKey: `assessment-assigned:${values.requestId}:${values.assessorId}`,
+      })).onConflictDoNothing();
+    }
   });
   revalidatePath("/admin/assessments");
   redirect("/admin/assessments?assigned=1");
@@ -83,6 +109,12 @@ export async function recordConflictDisclosure(formData: FormData) {
   )).limit(1);
   if (!review) throw new Error("This review is not awaiting your disclosure.");
   await transactionDatabase().transaction(async (tx) => {
+    if (values.decision === "cleared") {
+      const [qualification] = await tx.select({ id: professionalVerification.id }).from(professionalVerification)
+        .where(and(eq(professionalVerification.userId, session.user.id), eq(professionalVerification.kind, "assessor"),
+          eq(professionalVerification.status, "approved"))).for("update").limit(1);
+      if (!qualification) throw new Error("An approved assessor qualification is required before opening submission evidence.");
+    }
     const [updated] = await tx.update(assessorReview).set({
       conflictStatus: values.decision,
       conflictReason: values.reason || null,
@@ -125,16 +157,18 @@ export async function submitCalibration(formData: FormData) {
     rationale: formData.get(`rationale:${id}`),
   }));
   const assessorNote = z.string().trim().max(2000).parse(formData.get("assessorNote") ?? "");
-  const [existing] = await store.select().from(assessorCalibration).where(and(
-    eq(assessorCalibration.assessorId, session.user.id), eq(assessorCalibration.rubricVersionId, rubricVersionId),
-  )).limit(1);
-  if (existing?.status === "approved") throw new Error("Calibration is already approved for this rubric version.");
-  if (existing) {
-    await store.update(assessorCalibration).set({ answers, assessorNote, status: "submitted", submittedAt: new Date(), updatedAt: new Date(), reviewerNote: null, reviewedBy: null, reviewedAt: null })
-      .where(eq(assessorCalibration.id, existing.id));
-  } else {
-    await store.insert(assessorCalibration).values({ id: crypto.randomUUID(), assessorId: session.user.id, rubricVersionId, answers, assessorNote, status: "submitted", submittedAt: new Date() });
-  }
+  await transactionDatabase().transaction(async (tx) => {
+    const [existing] = await tx.select().from(assessorCalibration).where(and(
+      eq(assessorCalibration.assessorId, session.user.id), eq(assessorCalibration.rubricVersionId, rubricVersionId),
+    )).for("update").limit(1);
+    if (existing?.status === "approved") throw new Error("Calibration is already approved for this rubric version.");
+    if (existing) {
+      await tx.update(assessorCalibration).set({ answers, assessorNote, status: "submitted", submittedAt: new Date(), updatedAt: new Date(), reviewerNote: null, reviewedBy: null, reviewedAt: null })
+        .where(and(eq(assessorCalibration.id, existing.id), eq(assessorCalibration.status, existing.status)));
+    } else {
+      await tx.insert(assessorCalibration).values({ id: crypto.randomUUID(), assessorId: session.user.id, rubricVersionId, answers, assessorNote, status: "submitted", submittedAt: new Date() });
+    }
+  });
   revalidatePath("/assessor");
   revalidatePath("/admin/assessments");
   redirect("/assessor?calibrationSubmitted=1");
@@ -147,14 +181,17 @@ export async function reviewCalibration(formData: FormData) {
     decision: z.enum(["approved", "revision_requested"]),
     reviewerNote: z.string().trim().min(10).max(2000),
   }).parse({ calibrationId: formData.get("calibrationId"), decision: formData.get("decision"), reviewerNote: formData.get("reviewerNote") });
-  const store = database();
-  const [calibration] = await store.select({ id: assessorCalibration.id }).from(assessorCalibration).where(and(
-    eq(assessorCalibration.id, values.calibrationId), eq(assessorCalibration.status, "submitted"),
-  )).limit(1);
-  if (!calibration) throw new Error("Submitted calibration not found.");
-  await store.update(assessorCalibration).set({
-    status: values.decision, reviewerNote: values.reviewerNote, reviewedBy: session.user.id, reviewedAt: new Date(), updatedAt: new Date(),
-  }).where(eq(assessorCalibration.id, calibration.id));
+  database();
+  await transactionDatabase().transaction(async (tx) => {
+    const [calibration] = await tx.select({ id: assessorCalibration.id }).from(assessorCalibration).where(and(
+      eq(assessorCalibration.id, values.calibrationId), eq(assessorCalibration.status, "submitted"),
+    )).for("update").limit(1);
+    if (!calibration) throw new Error("Submitted calibration not found.");
+    await tx.update(assessorCalibration).set({
+      status: values.decision, reviewerNote: values.reviewerNote, reviewedBy: session.user.id, reviewedAt: new Date(), updatedAt: new Date(),
+    }).where(and(eq(assessorCalibration.id, calibration.id), eq(assessorCalibration.status, "submitted")));
+    await tx.insert(auditLog).values({ id: crypto.randomUUID(), actorId: session.user.id, action: `assessor_calibration_${values.decision}`, targetType: "assessor_calibration", targetId: calibration.id, details: {} });
+  });
   revalidatePath("/admin/assessments");
   revalidatePath("/assessor");
   redirect("/admin/assessments?calibrationReviewed=1");
@@ -206,6 +243,10 @@ async function saveReview(formData: FormData, submit: boolean) {
         eq(assessorReview.status, "in_progress"), eq(assessorReview.conflictStatus, "cleared"),
       )).for("update").limit(1);
       if (!current) throw new Error("This review changed while you were saving. Refresh and try again.");
+      const [qualification] = await tx.select({ id: professionalVerification.id }).from(professionalVerification)
+        .where(and(eq(professionalVerification.userId, session.user.id), eq(professionalVerification.kind, "assessor"),
+          eq(professionalVerification.status, "approved"))).for("update").limit(1);
+      if (!qualification) throw new Error("Your professional qualification is not currently approved, so this review cannot be saved.");
       for (const update of updates) {
         await tx.insert(competencyRating).values(update).onConflictDoUpdate({
           target: [competencyRating.reviewId, competencyRating.criterionId],
@@ -229,6 +270,10 @@ async function saveReview(formData: FormData, submit: boolean) {
       eq(assessorReview.status, "in_progress"), eq(assessorReview.conflictStatus, "cleared"),
     )).for("update").limit(1);
     if (!current) throw new Error("This review changed while you were submitting. Refresh and try again.");
+    const [qualification] = await tx.select({ id: professionalVerification.id }).from(professionalVerification)
+      .where(and(eq(professionalVerification.userId, session.user.id), eq(professionalVerification.kind, "assessor"),
+        eq(professionalVerification.status, "approved"))).for("update").limit(1);
+    if (!qualification) throw new Error("Your professional qualification is not currently approved, so this review cannot be submitted.");
     for (const update of updates) {
       await tx.insert(competencyRating).values(update).onConflictDoUpdate({
         target: [competencyRating.reviewId, competencyRating.criterionId],
@@ -236,6 +281,25 @@ async function saveReview(formData: FormData, submit: boolean) {
       });
     }
     await tx.update(assessorReview).set({ status: "submitted", submittedAt: new Date() }).where(eq(assessorReview.id, reviewId));
+
+    const reviewers = await tx.select({ id: user.id }).from(user).where(and(
+      inArray(user.role, ["admin", "moderator"]), eq(user.disabled, false),
+    ));
+    if (reviewers.length) {
+      const preferences = await tx.select({ userId: notificationPreference.userId, enabled: notificationPreference.enabled })
+        .from(notificationPreference)
+        .where(and(inArray(notificationPreference.userId, reviewers.map(({ id }) => id)), eq(notificationPreference.category, "assessment")));
+      const optedOut = new Set(preferences.filter(({ enabled }) => !enabled).map(({ userId }) => userId));
+      const notifications = reviewers.filter(({ id }) => !optedOut.has(id)).map(({ id }) => notificationValues({
+        userId: id,
+        category: "assessment",
+        title: "Assessor review submitted",
+        body: "An assessor submitted a review that is ready for moderation or a final decision.",
+        href: "/admin/assessments",
+        dedupeKey: `assessment-review:${request.id}:${reviewId}`,
+      }));
+      if (notifications.length) await tx.insert(notification).values(notifications).onConflictDoNothing();
+    }
 
     if (request.aiAnalysisConsent) {
       const [aiEnabled] = await tx.select({ value: platformSetting.value }).from(platformSetting)

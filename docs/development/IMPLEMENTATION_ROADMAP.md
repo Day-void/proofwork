@@ -1,113 +1,55 @@
-# Implementation Roadmap
+# ProofWork Implementation Roadmap
 
-*Last updated: 2026-11-19 (access requests and employer-authored task workflow added; Neon migration and service setup remain)*
+_Last reconciled: 2026-12-02. This roadmap distinguishes source work from provider-owner steps; see `docs/audit/DEPLOYMENT_FINAL_REPORT.md`._
 
-## Phase 0 — Foundation & Final Foundation Audit ✅
+## Completed in code / verified locally
 
-- [x] Initialise Next.js 16 project with TypeScript (strict mode, bundler resolution)
-- [x] Migrate to Tailwind CSS v4 with CSS-first architecture (`@import "tailwindcss"`, `@theme inline`)
-- [x] Set up App Router with layout, pages, error boundaries, loading states
-- [x] Initialise shadcn/ui with `components.json` and install core UI components (Button, Card, Input, Label, Badge, Separator)
-- [x] Create Zod v4-validated environment configuration (`src/config/env.ts`)
-- [x] Establish modular domain directory structure (`src/features`, `src/components`, `src/lib`, `src/server`)
-- [x] Configure Git, `.gitignore`, and preserve initial repository commit
-- [x] Migrate to ESLint 9 flat configuration (`eslint.config.mjs`) compatible with Next 16
-- [x] Resolve all Critical and High security vulnerabilities (Next.js 16.4.5, PostCSS 8.5.32, Zod 4.6.7)
-- [x] Verify Better Auth 1.7.16 and Drizzle ORM 0.45.4 compatibility
-- [x] Verify typecheck passes (`tsc --noEmit`, exit code 0)
-- [x] Verify linting passes (`npm run lint`, exit code 0)
-- [x] Verify production build succeeds (`npm run build`, exit code 0)
-- [x] Verify development server starts and renders homepage with Status 200
-- [x] Update documentation (FEATURE_STATUS.md, IMPLEMENTATION_ROADMAP.md, ARCHITECTURE_DECISIONS.md)
+- Next.js App Router, Better Auth, Drizzle/Neon, Zod, learner/employer/assessor/admin areas.
+- Learner projects, versioned submissions, evidence links/files, role challenges, published rubrics, calibrated human assessment, moderation, reports and revocable share links.
+- Admin-reviewed employer/assessor access requests, learner opt-in discovery, and employer task invite/response/feedback flow.
+- Assessment submit/moderation/report workflows already use transactions. This audit extended transaction protection to submission version creation and evidence attachment, assessor assignment/calibration review, role/rubric/challenge publishing and selected admin mutations.
+- AI remains advisory, consent-gated, and admin-enabled. Output token budget and rubric criterion ID validation were added.
+- Standard HTTP security headers and storage-safe error responses were added in source.
+- Current verification: TypeScript and lint pass; 36 unit tests pass; the guarded Neon contract and authenticated Passport, messaging, assessment-notification and learner-submission mutation journeys pass on `proofwork-feature-test`; the optimized build generates all 36 static page units. The local read-only smoke/accessibility suite previously passed 15 cases; latest evidence and limits are in `docs/audit/TEST_RESULTS.md`.
+- Private Skills Passport foundation aggregates submitted work and approved human-reviewed competencies; learners can maintain self-declared skill claims, and consented employer discovery labels those claims as self-declared.
+- The authenticated Passport mutation journey now passes against the isolated `proofwork-feature-test` branch: learner claim persistence/readback, privacy from a second learner, removal, and synthetic-account cleanup are verified. Test cleanup continues to delete fixtures even if browser context teardown fails.
+- The authenticated learner submission mutation journey now passes against the isolated `proofwork-feature-test` branch: draft/version creation, draft persistence, evidence-link attachment, consented submission, immutable version 1, separate version 2, cross-learner project denial, and cleanup are verified. Submission write paths lock the owned project/draft within a transaction. Playwright waits for each server-action redirect before reading back database state.
+- Migrations `0013`–`0018` add learner skill claims, opportunity/application tables, database checks, auditable organization/assessor verification, notifications, and per-user notification preferences. They were applied and integration-tested on the disposable Neon branch `proofwork-feature-test`; no Production migration was performed.
+- Opportunity workflow foundation is implemented: employer drafts and content review, learner discovery/application/withdrawal, employer application progression, ownership and timing checks, transactional audit events, and policy constraints. The transactional schema contract and authenticated synthetic employer/admin/learner E2E passed against `proofwork-feature-test` on 2026-11-26. Production remains unmigrated.
+- Organization verification has separate applicant submission/history and admin review. Listing publication requires an active approved organization case; suspension or revocation closes published listings with audit events. Assessor qualification approval is required before assignment, evidence access, draft saving, or review submission. The organization submission → admin approval → opportunity publication browser path passed on the test branch; full assessor browser coverage remains open.
+- In-app notification foundation stores private, deduplicated events for verification decisions, opportunity moderation, application receipt/stage changes, employer task invitation/response/submission/feedback, and assessment request/assignment/review submission/final decision. Event writes are transactional with their source changes, respect category preferences, use internal links, and keep private rationale out of notification text. Authenticated assessment lifecycle coverage passes on the disposable test branch.
+- Opportunity discovery now sorts published listings by transparent exact matches against the learner's own self-declared skill claims, submitted project areas, and declared industry/occupation. It explains each cue, retains unmatched listings, and presents no employability score. This is a deterministic foundation, not a full matching system; interests, location, assessed competencies, eligibility, and a maintainable taxonomy remain open.
+- Learner career guidance now compares published opportunity requirements with positive ratings from approved assessments, submitted project areas, and self-declared skill claims. It labels provenance for covered skills, gives generic practice/project ideas for uncovered requirements, and provides optional milestones. It is deterministic, not AI-generated, and does not predict hiring outcomes. Learning resources are not curated or provider-linked.
+- Initial taxonomy foundation is implemented locally: admins can add and deactivate industries, occupations, skill categories and skills, and connect skills with occupations and optional suggested proficiency. Changes are transactional and audited; the admin route labels the catalog as ProofWork-curated, not externally validated. Migration `0021` and its synthetic taxonomy schema contract passed on `proofwork-feature-test`; learner/employer workflows still use their existing free-text fields.
+- The project remains the web-development pilot. The new taxonomy is an editable seedless catalog and does not amount to a validated global/local industry intelligence framework.
 
-## Phase 1 — UI Foundation (implementation complete; manual reviews remain)
+## Priority 1 — owner action before deployment
 
-- [x] Complete design system foundations (typography, colors, elevation, focus rings)
-- [x] Build public landing page (hero, value proposition, evidence mechanism, assessor explanation, CTA)
-- [x] Build responsive navigation component (header, mobile disclosure menu, workspace menu)
-- [x] Create authentication page layouts (login, register, forgot-password)
-- [x] Create learner dashboard shell (project overview, reports, empty states)
-- [x] Create assessor dashboard shell (review queue overview)
-- [x] Create admin dashboard shell (platform overview, users and health navigation)
-- [x] Add keyboard focus and screen-reader semantics to primary journeys
-- [ ] Manually review keyboard flow, focus placement, and screen-reader output
-- [x] Use Lucide iconography and CSS-generated product preview elements
-- [x] Verify production build with Webpack (custom temporary output directory; all eight routes prerendered)
-- [ ] Visually review responsive layouts across browser sizes
+- Review the broad working tree and select the intended release scope. No source push/deploy has occurred in this continuation.
+- Vercel access is authenticated. Read-only inspection confirmed the `proofwork` project, Ready Production deployment about 11 days old, Node 26.x/Next.js, iad1, daily cron, and Production environment variable names/targets without showing values. Vercel returned no deployment Git source or commit SHA; effective values/connectivity remain unverified.
+- Confirm production Neon migration state and backup/restore capability. No production SQL was run.
+- Review production response headers after the code is deployed.
 
-## Phase 2 — Authentication & Database (implementation complete; production mail setup remains)
+## Priority 2 — service-dependent
 
-- [x] Design and implement Drizzle PostgreSQL auth schema
-- [x] Generate initial SQL migration
-- [x] Apply and verify initial migrations against the configured Neon database
-- [x] Configure Better Auth with Neon serverless HTTP driver
-- [x] Implement registration flow with email validation (new users are learners)
-- [x] Implement login and secure database-backed session handling
-- [x] Implement role-based access control (Learner, Assessor, Moderator, Admin)
-- [x] Add server-side authorization guards to protected workspaces
-- [x] Add protected route boundaries
-- [x] Implement password recovery request and reset flows
-- [x] Integrate Resend password-reset email delivery
-- [ ] Configure production hosting credentials and verified email sender
+- Email recovery: use a domain the owner controls, verify sender DNS in Resend, set the sender and key in Vercel, then run a synthetic mailbox test. Do not use an unowned public domain.
+- File uploads: choose storage only after accepting its billing terms; R2 billing was declined. Until then, users can use evidence links; the upload route remains optional and may return a safe unavailable response.
+- AI: configure OpenAI key/model and cron secret in the hosting provider only if the owner accepts usage costs; run a consented synthetic job and inspect advisory output. No AI request was sent.
 
-## Phase 3 — Learner Submissions (implementation complete; R2 provisioning remains)
+## Priority 3 — technical follow-up
 
-- [x] Learner profile management (headline, bio, portfolio URL)
-- [x] Project creation workflow backed by Neon
-- [x] Multi-step submission flow (project setup, then versioned evidence and narrative)
-- [x] File upload to Cloudflare R2 (content-type and content-length bound presigned URLs; private signed downloads)
-- [x] Submission versioning (submitted snapshots are immutable; revisions start a new version)
-- [x] Submission status tracking (draft and submitted)
-- [x] Consent and integrity recording at submit time
+- Remove or replace Drizzle Kit's legacy `@esbuild-kit` loader after a compatible upstream version or tested migration is available; do not force-downgrade Drizzle Kit.
+- Resolve remaining `npm audit` moderate findings through compatible updates, then rerun the full tree audit and package checks.
+- Complete synthetic authenticated E2E coverage for assessor qualification/assessment, report, file storage, and admin on an isolated Neon branch. The latest organization test verified approval and publication but did not complete the downstream application lifecycle. The notification preference journey passes on the feature-test branch. Submission transaction race behavior is covered by row locking in implementation, but no concurrent stress run has been done.
+- Restart the local app with the rotated `.env.local` credential, diagnose the assessor sign-in hang, and rerun the expanded assessment/report-sharing journey. The feature-test role is rotated and a direct connection plus the rollback-only schema integration test pass; the browser path is not yet verified.
+- Evaluate email verification, MFA, self-service account controls, general notifications, employer job listings and application tracking as product scope.
+- Run a formal WCAG 2.2 AA audit (keyboard, screen reader, contrast and mobile layouts) and collect real-user Core Web Vitals after a deployment.
 
-## Phase 4 — Assessment Engine (in progress)
+## New master brief backlog
 
-- [x] Add versioned role, rubric, challenge, verification request, assessor review, and competency rating tables to Neon
-- [x] Role catalog and competency definitions (admin-managed role catalog and six entry-level frontend competencies)
-- [x] Role-specific rubric design with behavioral rating anchors and versioning (draft editing and publish controls)
-- [x] Shared role challenge library (ProofWork-authored and reviewed employer briefs; seeded practice challenge)
-- [x] Assessor assignment system (admin assignment requires calibration approval for the request's rubric version)
-- [x] Assessor conflict-of-interest disclosure and calibration workflow (disclose or recuse; human approval of rubric-specific calibration)
-- [x] Independent assessment interface
-- [x] Competency-level evaluation tied to portfolio and challenge evidence
-- [x] AI analysis integration (optional Responses API Structured Outputs; explicit learner consent and human decision required)
-- [x] Background job processing for AI evaluation (authenticated Vercel Cron worker, retries, and result visibility)
-- [x] Assessment save, preview, and submit workflow
-
-## Phase 5 — Moderation & Reports
-
-- [x] Moderation trigger (two-level inter-rater disagreement)
-- [x] Moderator review interface
-- [x] Final human approval workflow
-- [x] Learner appeal and reassessment workflow
-- [x] Skill reports with competency ratings, assessor reasoning, evidence references, date, and rubric version
-- [x] Unique verification identifiers (unguessable share tokens stored as SHA-256 hashes)
-- [x] Public verification endpoint
-- [x] Report revocation mechanism
-
-## Phase 6 — Administration & Employer Access
-
-- [x] Admin dashboard with platform statistics
-- [x] User management (account listing, role assignment, access disable/enable)
-- [x] Employer/assessor workspace access requests with admin approval; public registration still grants learner role only
-- [x] Submission and assessment oversight
-- [x] Rubric management interface
-- [x] Audit log viewer
-- [x] Platform settings
-- [x] Employer access to learner-opted-in discoverable profiles
-- [x] Private report sharing and employer report verification view
-- [x] Learner visibility controls and access revocation
-- [x] Employer-authored, learner-accepted role tasks with private response and feedback flow
-
-## Phase 7 — Testing & Deployment
-
-- [x] Unit tests for business logic and scoring algorithms (native Node test runner)
-- [x] Neon integration contract for the workspace access and employer task schema/lifecycles on disposable branch `proofwork-feature-test`
-- [ ] Integration tests for API route handlers
-- [ ] End-to-end tests for critical learner and assessor journeys
-- [x] Apply and verify migrations on a disposable Neon branch; manual browser journeys still need an account owner
-- [x] Resolve TypeScript and lint errors
-- [x] Production build
-- [x] Vercel deployment configuration (scheduled AI worker; hosting project and environment still need setup)
-- [x] Neon database provisioning and connection pooling guide
-- [x] Cloudflare R2 bucket security and CORS configuration guide
+1. **Critical before release:** add remaining authenticated assessment/report UI journeys on the verified disposable branch. The learner submission lifecycle is now authenticated-E2E verified. Current production does not include this code or schema.
+2. **High:** expand Skills Passport with qualifications, licences, issuer provenance, consented per-record sharing, corrections and appeals; complete employer identity verification before representing listings as verified.
+3. **High:** extend the initial explainable opportunity relevance cues with learner preferences, assessed competencies, location, eligibility, taxonomy, and candidate/employer discovery controls; saved listings are still absent.
+4. **High:** add authenticated coverage for assessor/shared-case messaging and moderator report review. Assessment request, assignment, review submission and final-decision notifications now pass an authenticated lifecycle journey on the isolated branch. The core private messaging journey (peer opt-in/privacy, notifications, reporting/blocking, outsider denial, and employer-task messaging) passes on the isolated branch; migrations `0019`/`0020` are not in Production.
+5. **Medium:** add authenticated browser verification for admin taxonomy editing, then integrate the catalog as optional suggestions in learner/employer forms without removing free-text entry; validate local and external mappings before using them. Timed assessment availability/working duration, institution membership, and role switching also remain. Career guidance has an initial rule-based implementation; curated learning resources, learner-saved pathways, and richer preferences remain.
+6. **Release gate:** use the isolated test branch and synthetic accounts, then obtain owner review of migrations `0013`–`0020` and deployment. Do not apply these migrations to Production without confirming backup/restore and migration state.

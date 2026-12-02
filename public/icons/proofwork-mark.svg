@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">ProofWork mark</title>
+  <path fill="#F4F3F8" d="M42 28h104c39 0 66 25 66 61 0 23-12 43-32 54l-31 18-28-36 30-18c9-5 14-11 14-19 0-11-8-18-21-18H88v35H42V28Zm0 100h46v100H42v-100Z"/>
+  <path fill="#6D35E8" d="m112 142 31-31 27 27 57-58 33 33-90 91-58-62Z" transform="translate(-16 -8)"/>
+</svg>

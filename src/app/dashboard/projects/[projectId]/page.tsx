@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Project submissions" };
 
 export default async function LearnerProjectPage({ params, searchParams }: {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ saved?: string; submitted?: string }>;
+  searchParams: Promise<{ saved?: string; submitted?: string; versionStarted?: string }>;
 }) {
   const session = await requireRole(["learner"]);
   if (!db) throw new Error("Project submissions require a configured database.");
@@ -43,6 +43,7 @@ export default async function LearnerProjectPage({ params, searchParams }: {
         <p className="mt-3 max-w-3xl whitespace-pre-wrap text-sm leading-6 text-surface-600">{project.summary}</p>
         {query.submitted === "1" && <p role="status" className="mt-5 flex items-center gap-2 rounded-lg bg-accent-50 p-3 text-sm text-accent-800"><CheckCircle2 size={17} /> Version submitted. It is now locked as an immutable snapshot.</p>}
         {query.saved === "1" && <p role="status" className="mt-5 flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-800"><CheckCircle2 size={17} /> Draft saved.</p>}
+        {query.versionStarted === "1" && <p role="status" className="mt-5 flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-800"><CheckCircle2 size={17} /> Draft version created. Add your project story and evidence when you’re ready.</p>}
       </header>
 
       <section className="mt-8" aria-labelledby="submission-heading">

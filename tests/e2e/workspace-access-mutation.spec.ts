@@ -185,15 +185,23 @@ test("employer task invite, learner response, and feedback work end to end", asy
 
     await learnerPage.goto("/dashboard/tasks");
     await expect(learnerPage.getByText("Good coverage of payment failures and recovery.", { exact: false })).toBeVisible();
-    const [completedTask] = (await pool.query(`SELECT status, learner_response, employer_feedback FROM employer_task WHERE employer_id = $1 AND learner_id = $2`, [employer.id, learner.id])).rows;
+    const [completedTask] = (await pool.query(`SELECT id, status, learner_response, employer_feedback FROM employer_task WHERE employer_id = $1 AND learner_id = $2`, [employer.id, learner.id])).rows;
     expect(completedTask).toMatchObject({
       status: "reviewed",
       learner_response: expect.stringContaining("successful payment"),
       employer_feedback: expect.stringContaining("Add one accessibility check"),
     });
+    const taskNotifications = (await pool.query(`SELECT user_id, category, dedupe_key, href FROM notification WHERE dedupe_key LIKE $1`, [`employer-task:${completedTask.id}:%`])).rows;
+    expect(taskNotifications).toHaveLength(4);
+    expect(taskNotifications.every((row) => row.category === "opportunity")).toBe(true);
+    expect(taskNotifications.filter((row) => row.user_id === learner.id).map((row) => row.href).sort()).toEqual(["/dashboard/tasks", "/dashboard/tasks"]);
+    expect(taskNotifications.filter((row) => row.user_id === employer.id).map((row) => row.href).sort()).toEqual(["/employer/tasks", "/employer/tasks"]);
+    expect(new Set(taskNotifications.map((row) => row.dedupe_key))).toEqual(new Set([
+      `employer-task:${completedTask.id}:invited`, `employer-task:${completedTask.id}:accepted`,
+      `employer-task:${completedTask.id}:submitted`, `employer-task:${completedTask.id}:reviewed`,
+    ]));
   } finally {
-    await employerContext?.close();
-    await learnerContext?.close();
+    await Promise.allSettled([employerContext?.close(), learnerContext?.close()].filter((context): context is Promise<void> => Boolean(context)));
     try {
       const [employer] = (await pool.query(`SELECT id FROM "user" WHERE email = $1`, [employerEmail])).rows;
       const [learner] = (await pool.query(`SELECT id FROM "user" WHERE email = $1`, [learnerEmail])).rows;
@@ -208,6 +216,8 @@ test("employer task invite, learner response, and feedback work end to end", asy
       await pool.query(`DELETE FROM rubric_version WHERE id = $1`, [ids.rubric]);
       await pool.query(`DELETE FROM assessment_role WHERE id = $1`, [ids.role]);
       await pool.query(`DELETE FROM "user" WHERE id = ANY($1::text[])`, [[employer?.id, learner?.id].filter(Boolean)]);
+      const leftovers = (await pool.query(`SELECT count(*)::int AS count FROM "user" WHERE email = ANY($1::text[])`, [[employerEmail, learnerEmail]])).rows[0]?.count;
+      if (leftovers !== 0) throw new Error("Synthetic employer task accounts remain after cleanup.");
       if (previousDiscoverySetting === undefined) {
         await pool.query(`DELETE FROM platform_setting WHERE key = 'employer_discovery_enabled'`);
       } else {

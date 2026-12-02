@@ -5,8 +5,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/database";
-import { assessmentRole, employerTask, learnerProfile, platformSetting, user, verificationRequest } from "@/lib/database/schema";
+import { transactionalDb } from "@/lib/database/transaction";
+import { assessmentRole, employerTask, learnerProfile, notification, notificationPreference, platformSetting, user, verificationRequest } from "@/lib/database/schema";
 import { transitionEmployerTask } from "@/features/employer-tasks/state";
+import { notificationValues } from "@/features/notifications/service";
 
 export type EmployerTaskActionState = { error?: string; success?: string };
 
@@ -44,6 +46,7 @@ export async function createEmployerTask(_previous: EmployerTaskActionState, for
   }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "Check the required fields and length limits, then try again." };
   if (!db) return { error: "Task invitations are temporarily unavailable." };
+  if (!transactionalDb) return { error: "Task invitations are temporarily unavailable." };
 
   try {
     const [enabled] = await db.select({ value: platformSetting.value }).from(platformSetting)
@@ -52,10 +55,20 @@ export async function createEmployerTask(_previous: EmployerTaskActionState, for
     await requireEligibleLearner(parsed.data.learnerId);
     const dueAt = parsed.data.dueAt ? new Date(parsed.data.dueAt) : null;
     if (dueAt && Number.isNaN(dueAt.getTime())) throw new TaskActionError("Choose a valid due date.");
-    await db.insert(employerTask).values({
-      id: crypto.randomUUID(), employerId: session.user.id, learnerId: parsed.data.learnerId,
-      title: parsed.data.title, skillArea: parsed.data.skillArea, instructions: parsed.data.instructions,
-      criteria: parsed.data.criteria, dueAt,
+    const taskId = crypto.randomUUID();
+    await transactionalDb.transaction(async (tx) => {
+      await tx.insert(employerTask).values({
+        id: taskId, employerId: session.user.id, learnerId: parsed.data.learnerId,
+        title: parsed.data.title, skillArea: parsed.data.skillArea, instructions: parsed.data.instructions,
+        criteria: parsed.data.criteria, dueAt,
+      });
+      const [preference] = await tx.select({ enabled: notificationPreference.enabled }).from(notificationPreference)
+        .where(and(eq(notificationPreference.userId, parsed.data.learnerId), eq(notificationPreference.category, "opportunity"))).limit(1);
+      if (preference?.enabled !== false) await tx.insert(notification).values(notificationValues({
+        userId: parsed.data.learnerId, category: "opportunity", title: "A new role task is waiting",
+        body: "An employer invited you to an optional task. Review the details and decide whether to accept.",
+        href: "/dashboard/tasks", dedupeKey: `employer-task:${taskId}:invited`,
+      }));
     });
     revalidatePath("/employer/tasks");
     return { success: "Invitation sent. The learner can accept or decline it from their workspace." };
@@ -70,14 +83,25 @@ export async function respondToEmployerTask(_previous: EmployerTaskActionState, 
     taskId: formData.get("taskId"), decision: formData.get("decision"),
   });
   if (!parsed.success) return { error: "This task invitation is invalid. Refresh the page and try again." };
-  if (!db) return { error: "Task invitations are temporarily unavailable." };
+  if (!db || !transactionalDb) return { error: "Task invitations are temporarily unavailable." };
 
   try {
     const nextStatus = transitionEmployerTask("invited", parsed.data.decision === "accepted" ? "accept" : "decline");
-    const [updated] = await db.update(employerTask)
-      .set({ status: nextStatus, updatedAt: new Date() })
-      .where(and(eq(employerTask.id, parsed.data.taskId), eq(employerTask.learnerId, session.user.id), eq(employerTask.status, "invited")))
-      .returning({ id: employerTask.id });
+    const updated = await transactionalDb.transaction(async (tx) => {
+      const [task] = await tx.update(employerTask)
+        .set({ status: nextStatus, updatedAt: new Date() })
+        .where(and(eq(employerTask.id, parsed.data.taskId), eq(employerTask.learnerId, session.user.id), eq(employerTask.status, "invited")))
+        .returning({ id: employerTask.id, employerId: employerTask.employerId, title: employerTask.title });
+      if (!task) return null;
+      const [preference] = await tx.select({ enabled: notificationPreference.enabled }).from(notificationPreference)
+        .where(and(eq(notificationPreference.userId, task.employerId), eq(notificationPreference.category, "opportunity"))).limit(1);
+      if (preference?.enabled !== false) await tx.insert(notification).values(notificationValues({
+        userId: task.employerId, category: "opportunity", title: "A learner responded to your task invitation",
+        body: `The learner ${parsed.data.decision} your invitation for “${task.title}”.`, href: "/employer/tasks",
+        dedupeKey: `employer-task:${task.id}:${nextStatus}`,
+      }));
+      return task;
+    });
     if (!updated) throw new TaskActionError("This invitation is unavailable or has already been answered.");
     revalidatePath("/dashboard/tasks");
     revalidatePath("/employer/tasks");
@@ -96,14 +120,25 @@ export async function submitEmployerTask(_previous: EmployerTaskActionState, for
   }).safeParse({ taskId: formData.get("taskId"), learnerResponse: formData.get("learnerResponse"), evidenceUrl: formData.get("evidenceUrl") });
   if (!parsed.success) return { error: "Add a response of at least 30 characters and check the evidence link." };
   if (parsed.data.evidenceUrl && !/^https?:\/\//i.test(parsed.data.evidenceUrl)) return { error: "Evidence links must use HTTPS or HTTP." };
-  if (!db) return { error: "Task submissions are temporarily unavailable." };
+  if (!db || !transactionalDb) return { error: "Task submissions are temporarily unavailable." };
 
   try {
     const nextStatus = transitionEmployerTask("accepted", "submit");
-    const [updated] = await db.update(employerTask)
-      .set({ status: nextStatus, learnerResponse: parsed.data.learnerResponse, evidenceUrl: parsed.data.evidenceUrl || null, updatedAt: new Date() })
-      .where(and(eq(employerTask.id, parsed.data.taskId), eq(employerTask.learnerId, session.user.id), eq(employerTask.status, "accepted")))
-      .returning({ id: employerTask.id });
+    const updated = await transactionalDb.transaction(async (tx) => {
+      const [task] = await tx.update(employerTask)
+        .set({ status: nextStatus, learnerResponse: parsed.data.learnerResponse, evidenceUrl: parsed.data.evidenceUrl || null, updatedAt: new Date() })
+        .where(and(eq(employerTask.id, parsed.data.taskId), eq(employerTask.learnerId, session.user.id), eq(employerTask.status, "accepted")))
+        .returning({ id: employerTask.id, employerId: employerTask.employerId, title: employerTask.title });
+      if (!task) return null;
+      const [preference] = await tx.select({ enabled: notificationPreference.enabled }).from(notificationPreference)
+        .where(and(eq(notificationPreference.userId, task.employerId), eq(notificationPreference.category, "opportunity"))).limit(1);
+      if (preference?.enabled !== false) await tx.insert(notification).values(notificationValues({
+        userId: task.employerId, category: "opportunity", title: "A learner submitted a task response",
+        body: `A response is ready for “${task.title}”.`, href: "/employer/tasks",
+        dedupeKey: `employer-task:${task.id}:submitted`,
+      }));
+      return task;
+    });
     if (!updated) throw new TaskActionError("Accept this task before submitting your work.");
     revalidatePath("/dashboard/tasks");
     revalidatePath("/employer/tasks");
@@ -119,14 +154,25 @@ export async function reviewEmployerTask(_previous: EmployerTaskActionState, for
     taskId: formData.get("taskId"), employerFeedback: formData.get("employerFeedback"),
   });
   if (!parsed.success) return { error: "Write feedback of at least 10 characters before sending." };
-  if (!db) return { error: "Task feedback is temporarily unavailable." };
+  if (!db || !transactionalDb) return { error: "Task feedback is temporarily unavailable." };
 
   try {
     const nextStatus = transitionEmployerTask("submitted", "review");
-    const [updated] = await db.update(employerTask)
-      .set({ status: nextStatus, employerFeedback: parsed.data.employerFeedback, updatedAt: new Date() })
-      .where(and(eq(employerTask.id, parsed.data.taskId), eq(employerTask.employerId, session.user.id), eq(employerTask.status, "submitted")))
-      .returning({ id: employerTask.id });
+    const updated = await transactionalDb.transaction(async (tx) => {
+      const [task] = await tx.update(employerTask)
+        .set({ status: nextStatus, employerFeedback: parsed.data.employerFeedback, updatedAt: new Date() })
+        .where(and(eq(employerTask.id, parsed.data.taskId), eq(employerTask.employerId, session.user.id), eq(employerTask.status, "submitted")))
+        .returning({ id: employerTask.id, learnerId: employerTask.learnerId, title: employerTask.title });
+      if (!task) return null;
+      const [preference] = await tx.select({ enabled: notificationPreference.enabled }).from(notificationPreference)
+        .where(and(eq(notificationPreference.userId, task.learnerId), eq(notificationPreference.category, "opportunity"))).limit(1);
+      if (preference?.enabled !== false) await tx.insert(notification).values(notificationValues({
+        userId: task.learnerId, category: "opportunity", title: "Your task has feedback",
+        body: `The employer left feedback on “${task.title}”.`, href: "/dashboard/tasks",
+        dedupeKey: `employer-task:${task.id}:reviewed`,
+      }));
+      return task;
+    });
     if (!updated) throw new TaskActionError("Only your submitted tasks can be reviewed.");
     revalidatePath("/employer/tasks");
     revalidatePath("/dashboard/tasks");

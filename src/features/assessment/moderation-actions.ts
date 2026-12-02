@@ -6,9 +6,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod/v4";
 import { requireRole } from "@/lib/auth/guards";
 import { transactionalDb } from "@/lib/database/transaction";
-import { auditLog, assessorReview, platformSetting, verificationRequest, verificationShare } from "@/lib/database/schema";
+import { auditLog, assessorReview, notification, notificationPreference, platformSetting, verificationRequest, verificationShare } from "@/lib/database/schema";
 import { env } from "@/config/env";
 import { assertTransition } from "@/features/assessment/state";
+import { notificationValues } from "@/features/notifications/service";
 
 function transactionDatabase() {
   if (!transactionalDb) {
@@ -42,6 +43,25 @@ export async function finalizeVerification(formData: FormData) {
       targetType: "verification_request", targetId: request.id,
       details: { priorStatus: request.status, note: values.note },
     });
+    const [preference] = await tx.select({ enabled: notificationPreference.enabled }).from(notificationPreference)
+      .where(and(eq(notificationPreference.userId, request.learnerId), eq(notificationPreference.category, "assessment"))).limit(1);
+    if (preference?.enabled !== false) {
+      const body = status === "approved"
+        ? "Your assessment is approved. Open it to review the human feedback and decide whether you want to share the report."
+        : status === "rejected"
+          ? "A final decision is available for your assessment. Open it to read the feedback and next steps."
+          : status === "needs_more_evidence"
+            ? "Your reviewer requested more evidence. Open your assessment to read the feedback and next steps."
+            : "Your assessment has been reopened for review. You can follow its progress from your assessment page.";
+      await tx.insert(notification).values(notificationValues({
+        userId: request.learnerId,
+        category: "assessment",
+        title: "Assessment update",
+        body,
+        href: "/dashboard/assessment",
+        dedupeKey: `assessment-decision:${request.id}:${request.status}:${status}`,
+      }));
+    }
   });
   revalidatePath("/admin/assessments");
   revalidatePath("/dashboard/assessment");

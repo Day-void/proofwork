@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  BriefcaseBusiness,
   Check,
   CircleDot,
   ClipboardCheck,
@@ -32,36 +31,43 @@ export default function HomePage() {
     <main className="min-h-screen bg-white text-navy-950">
       <SiteHeader />
 
-      <section className="relative overflow-hidden bg-[#f1f7ff]">
-        <div aria-hidden="true" className="absolute inset-0 opacity-60" style={{ backgroundImage: "radial-gradient(ellipse at 12% 5%, rgba(47,202,183,.18), transparent 34%), radial-gradient(ellipse at 86% 90%, rgba(85,145,215,.16), transparent 36%)" }} />
-        <div className="relative mx-auto flex max-w-7xl flex-col items-center px-5 pb-12 pt-12 text-center sm:px-8 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent-700/10 bg-white/75 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-accent-800"><span className="size-1.5 rounded-full bg-accent-500" /> Evidence for practical skills</div>
-            <h1 className="mt-6 text-balance text-4xl font-normal leading-[1.08] tracking-[-.05em] sm:text-[3.25rem] lg:text-[3.75rem]">Make your skills visible.<br /><span className="text-accent-700">Back them with proof.</span></h1>
-            <p className="mx-auto mt-5 max-w-3xl text-base leading-7 text-surface-600 sm:text-lg sm:leading-8">Build a portfolio around real projects, document how you work, and prepare for role-based skills verification.</p>
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+      <section className="relative isolate overflow-hidden bg-navy-950 text-white">
+        <Image
+          src="/images/Hero_image.jpeg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover object-[40%_center] sm:object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-950/65 to-navy-950/20" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/60 via-transparent to-navy-950/10" />
+        <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:min-h-[790px] lg:gap-16">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-navy-950/35 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"><span className="size-1.5 rounded-full bg-accent-400" /> Evidence for practical skills</div>
+            <h1 className="mt-6 max-w-full text-balance text-[1.875rem] font-bold leading-[1.08] tracking-[-.045em] sm:text-5xl lg:text-[3.5rem]">Make your skills visible.<br /><span className="text-accent-300">Back them with proof.</span></h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8">Build a portfolio around real projects, document how you work, and prepare for role-based skills verification.</p>
+            <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row">
               <Button asChild size="lg" className="h-12 bg-accent-400 px-6 font-semibold text-navy-950 hover:bg-accent-300"><Link href="/register">Create your portfolio <ArrowRight className="ml-2 size-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline" className="h-12 border-navy-200 bg-white/70 px-6 text-navy-900 hover:bg-white"><a href="#how-it-works">See how it works <ArrowDown className="ml-2 size-4" /></a></Button>
+              <Button asChild size="lg" variant="outline" className="h-12 border-white/35 bg-white/10 px-6 text-white hover:bg-white/15"><a href="#how-it-works">See how it works <ArrowDown className="ml-2 size-4" /></a></Button>
             </div>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-surface-600"><span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-accent-700" /> Private by default</span><span className="inline-flex items-center gap-2"><FileCheck2 size={16} className="text-accent-700" /> Evidence-led</span></div>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85"><span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-accent-300" /> Private by default</span><span className="inline-flex items-center gap-2"><FileCheck2 size={16} className="text-accent-300" /> Evidence-led</span></div>
           </div>
 
-          <div className="relative mx-auto mt-10 w-full max-w-5xl sm:mt-12">
-            <div className="relative min-h-[330px] overflow-hidden rounded-[1.5rem] bg-navy-900 shadow-elevated sm:min-h-[410px] sm:rounded-[1.75rem]">
-              <Image src="/images/hero2.jpeg" alt="A developer working through a project on a laptop" fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover object-[64%_38%]" priority />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/5 to-transparent" />
-              <div className="absolute left-4 top-4 rounded-full border border-white/30 bg-navy-950/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-white backdrop-blur sm:left-7 sm:top-7">Your work is the starting point</div>
-              <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/70 bg-white/95 p-4 text-left shadow-2xl backdrop-blur sm:bottom-7 sm:left-7 sm:right-7 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><div className="text-[10px] font-semibold uppercase tracking-[.16em] text-accent-800">Illustrative assessment path</div><h2 className="mt-1 text-lg font-semibold tracking-tight">Frontend developer</h2></div>
-                  <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-800">Product preview</span>
-                </div>
-                <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                  {[{ label: "Portfolio", icon: BriefcaseBusiness }, { label: "Role challenge", icon: Target }, { label: "Human review", icon: ClipboardCheck }].map(({ label, icon: Icon }, index) => <div key={label} className="flex items-center gap-2 rounded-lg bg-surface-50 px-3 py-2.5"><span className="grid size-7 shrink-0 place-items-center rounded-md bg-accent-50 text-accent-700"><Icon size={15} /></span><span className="min-w-0"><span className="block text-xs font-semibold text-navy-900">{label}</span><span className="block text-[10px] text-surface-500">{index === 0 ? "Your real work" : "Planned"}</span></span></div>)}
-                </div>
-                <p className="mt-3 text-[11px] leading-4 text-surface-500">A sample view of the portfolio, challenge, and human review journey.</p>
-              </div>
-            </div>
+          <div aria-label="What you can do with ProofWork" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { icon: Layers3, title: "Build practical skills", text: "Start with real projects and show how you work." },
+              { icon: FileCheck2, title: "Demonstrate your work", text: "Submit versioned projects with connected evidence." },
+              { icon: Sparkles, title: "AI-assisted review", text: "Optional AI support complements human assessment." },
+              { icon: BadgeCheck, title: "Skills Passport", text: "Keep assessed skills and self-declared claims together." },
+              { icon: Target, title: "Explore opportunities", text: "Find published roles related to your skills and work." },
+            ].map(({ icon: Icon, title, text }) => (
+              <article key={title} className="rounded-2xl border border-white/15 bg-[rgba(15,18,30,0.40)] p-4 shadow-lg shadow-black/10 backdrop-blur-[12px] motion-safe:transition-colors hover:bg-[rgba(15,18,30,0.54)] sm:p-5">
+                <span className="grid size-9 place-items-center rounded-xl border border-violet-200/15 bg-violet-300/10 text-violet-200"><Icon size={18} aria-hidden="true" /></span>
+                <h2 className="mt-4 text-sm font-semibold leading-5 text-white">{title}</h2>
+                <p className="mt-1.5 text-xs leading-5 text-white/80">{text}</p>
+              </article>
+            ))}
           </div>
         </div>
         <div className="relative border-t border-navy-900/10 bg-white/65">
@@ -72,7 +78,7 @@ export default function HomePage() {
       <section id="how-it-works" className="scroll-mt-20 px-5 py-14 sm:px-8 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center"><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-800">A clearer path to proof</div><h2 className="mt-3 text-balance text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">Build from real work. Add a consistent test.</h2><p className="mt-4 text-base leading-7 text-surface-600">A portfolio shows how you work in context. A role-based task can make the skills easier to compare. A human review should explain what the evidence supports.</p></div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">{steps.map(({ icon: Icon, title, text, status }, index) => <article key={title} className="rounded-2xl border border-surface-200 bg-white p-5 shadow-subtle transition duration-200 hover:-translate-y-0.5 hover:border-accent-200 hover:shadow-elevated sm:p-6"><div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-accent-50 text-accent-800"><Icon size={21} /></span><span className="font-mono text-xs text-surface-400">0{index + 1}</span></div><div className={`mt-5 inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${status === "Available now" ? "bg-accent-50 text-accent-800" : "bg-surface-100 text-surface-600"}`}>{status}</div><h3 className="mt-3 text-lg font-semibold tracking-tight">{title}</h3><p className="mt-2 text-sm leading-6 text-surface-600">{text}</p></article>)}</div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">{steps.map(({ icon: Icon, title, text, status }, index) => <article key={title} className="rounded-2xl border border-surface-200 bg-white p-5 shadow-subtle transition duration-200 hover:-translate-y-0.5 hover:border-accent-200 hover:shadow-elevated sm:p-6"><div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-accent-50 text-accent-800"><Icon size={21} /></span><span className="font-mono text-xs text-surface-500">0{index + 1}</span></div><div className={`mt-5 inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${status === "Available now" ? "bg-accent-50 text-accent-800" : "bg-surface-100 text-surface-600"}`}>{status}</div><h3 className="mt-3 text-lg font-semibold tracking-tight">{title}</h3><p className="mt-2 text-sm leading-6 text-surface-600">{text}</p></article>)}</div>
         </div>
       </section>
 
@@ -91,7 +97,7 @@ export default function HomePage() {
       </section>
 
       <section id="for-employers" className="scroll-mt-20 bg-navy-950 px-5 py-16 text-white sm:px-8 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_auto] lg:items-center"><div className="max-w-2xl"><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-300">For employers</div><h2 className="mt-3 text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">See what a candidate can do—and why.</h2><p className="mt-4 text-base leading-7 text-white/70">ProofWork is planning learner-controlled profiles, evidence-linked competency ratings, and role-based assessments to make skills easier to understand.</p><div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-accent-200"><CircleDot size={14} /> Employer discovery is planned, not live</div></div><div className="grid gap-3 sm:grid-cols-3 lg:w-[430px] lg:grid-cols-1">{[{ title: "Role-relevant", text: "Assess the skills that matter for a role." }, { title: "Evidence-linked", text: "Trace each rating back to reviewed work." }, { title: "Learner-controlled", text: "Only see profiles a learner chooses to share." }].map(({ title, text }) => <div key={title} className="rounded-xl border border-white/10 bg-white/5 p-4"><h3 className="text-sm font-semibold">{title}</h3><p className="mt-1 text-xs leading-5 text-white/60">{text}</p></div>)}</div></div>
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_auto] lg:items-center"><div className="max-w-2xl"><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-300">For employers</div><h2 className="mt-3 text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">See what a candidate can do—and why.</h2><p className="mt-4 text-base leading-7 text-white/70">ProofWork is planning learner-controlled profiles, evidence-linked competency ratings, and role-based assessments to make skills easier to understand.</p><div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-accent-200"><CircleDot size={14} /> Employer discovery is planned, not live</div></div><div className="mx-auto w-full max-w-[620px] lg:w-[620px]"><Image src="/images/employer-evidence-preview.svg" alt="Illustrative employer view showing learner-shared project evidence, self-declared skills, and independent human review; no real candidate data or scores are shown." width={1040} height={680} sizes="(min-width: 1024px) 620px, 100vw" className="h-auto w-full rounded-2xl" /></div></div>
       </section>
 
       <section id="for-assessors" className="scroll-mt-20 border-b border-surface-200 bg-white px-5 py-14 sm:px-8 sm:py-16"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_auto] lg:items-center"><div className="max-w-2xl"><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-800">For assessors</div><h2 className="mt-3 text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">Help make practical skills visible.</h2><p className="mt-3 text-base leading-7 text-surface-600">ProofWork’s review model is being built around clear criteria, evidence, independent judgment, and useful feedback.</p></div><Button asChild variant="outline" className="h-11 justify-self-start border-navy-200 px-5 text-navy-900 hover:bg-navy-50 lg:justify-self-end"><Link href="/assessor">Explore assessor workspace <ArrowUpRight className="ml-2 size-4" /></Link></Button></div></section>

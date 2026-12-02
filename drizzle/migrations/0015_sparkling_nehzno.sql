@@ -1,0 +1,6 @@
+ALTER TABLE "learner_skill" ADD CONSTRAINT "learner_skill_proficiency_check" CHECK ("learner_skill"."proficiency" IN ('learning', 'capable', 'advanced'));--> statement-breakpoint
+ALTER TABLE "opportunity" ADD CONSTRAINT "opportunity_type_check" CHECK ("opportunity"."type" IN ('permanent', 'temporary', 'contract', 'freelance', 'internship', 'apprenticeship', 'graduate_programme', 'project', 'seasonal', 'volunteer'));--> statement-breakpoint
+ALTER TABLE "opportunity" ADD CONSTRAINT "opportunity_work_mode_check" CHECK ("opportunity"."work_mode" IN ('onsite', 'hybrid', 'remote'));--> statement-breakpoint
+ALTER TABLE "opportunity" ADD CONSTRAINT "opportunity_status_check" CHECK ("opportunity"."status" IN ('draft', 'pending_review', 'published', 'rejected', 'closed'));--> statement-breakpoint
+ALTER TABLE "opportunity" ADD CONSTRAINT "opportunity_skills_array_check" CHECK (jsonb_typeof("opportunity"."required_skills") = 'array');--> statement-breakpoint
+ALTER TABLE "opportunity_application" ADD CONSTRAINT "opportunity_application_status_check" CHECK ("opportunity_application"."status" IN ('submitted', 'under_review', 'interview', 'offered', 'declined', 'withdrawn'));

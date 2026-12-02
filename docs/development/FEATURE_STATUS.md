@@ -1,142 +1,45 @@
-# Feature Status
+# ProofWork Feature Status
 
-*Last updated: 2026-11-19 (migrations 0010–0012 applied to test and Production; production admin sign-in confirmed; Playwright smoke coverage added; broader manual review remains)*
+_Last reviewed: 2026-12-02 against the current working tree. Local changes remain uncommitted and undeployed. See the reports under `docs/audit/` for exact evidence._
 
-## Legend
+| Area | Classification | What exists | Verification gap |
+|---|---|---|---|
+| Public landing and navigation | Implemented; public smoke- and axe-tested | Next.js pages, responsive menu, CTAs, feature/process content; landing/login/registration pass automated WCAG 2.2 A/AA axe checks | Authenticated dashboard scans and manual keyboard, screen-reader, zoom/reflow, and full contrast reviews are outstanding |
+| Registration/login/logout/session | Implemented; partially verified | Better Auth email/password, database sessions, learner-default roles, role routing, sign-out | No email verification or MFA; full synthetic account journey not rerun on a disposable preview |
+| Password recovery | Implemented; provider unverified | One-hour reset tokens, generic response, Resend adapter and rate limits | Delivery, domain identity, and production Resend settings need account-owner verification |
+| Learner profile/projects | Implemented; core submission lifecycle verified | Profile, discoverability, projects, drafts, versioned submissions, evidence links, consented submission, and immutable submitted snapshots. Submission version/draft/evidence mutations use transactions and lock the owned draft/project. | Submission lifecycle and cross-learner project privacy pass a synthetic authenticated E2E on `proofwork-feature-test`; file-upload lifecycle and concurrency stress testing remain open |
+| Evidence links/files | Implemented; storage unverified | HTTPS links; private R2 presigned uploads/downloads, MIME allowlist, size bound and ownership checks | R2 configuration unknown; bytes are not magic-byte or malware scanned; cannot verify provider CORS or object access |
+| Assessment setup | Implemented; partially verified | Roles, versioned challenges/rubrics, publish/activation gates | Content quality/calibration requires human reviewers |
+| Learner challenge/review request | Implemented; partially verified | Versioned challenge responses, consent, requests, status and appeals | Authenticated workflow not E2E-covered |
+| Assessor review/calibration | Implemented; partially verified | Assignment, conflict disclosure, rubric calibration, criterion ratings, rationale/evidence, submission; assignment, evidence access, draft saving, and final submission require an active approved qualification | Complete synthetic review/report journey and adversarial cross-user tests remain |
+| AI reviewer assistance | Implemented; provider unverified | OpenAI Responses API, strict JSON schema, advisory-only prompt, consent/admin gates, retry queue; output is bounded and rubric IDs checked | OpenAI credentials and live behavior unavailable; no external AI call made |
+| Human decision/moderation | Implemented; partially verified | Inter-rater disagreement routing, moderator decision, appeals and audited outcomes | Requires full synthetic multi-assessor journey |
+| Reports/sharing | Implemented; authenticated journey verified on isolated test branch | Versioned report, hashed random share token, learner revocation, public verification | The full learner request → admin assignment → assessor review → admin decision flow, report privacy/share/revoke, outsider denial, and cleanup passed in the isolated test environment on 2026-12-02. Production remains undeployed. |
+| Employer discovery/tasks | Implemented; owner-reported workflow, isolated mutation-tested | Opt-in learner discovery, private report access, employer-authored task invitations and feedback; task mutations now create preference-aware notifications for the other participant in the same transaction | Production access approval was reported by owner; cross-tenant/negative cases and full assessor/employer journey need more coverage |
+| Employer organization verification | Implemented; partially verified | Separate evidence submission/history at `/employer/verification`; admin review at `/admin/verifications`; publishing requires an active approved organization case; suspension/revocation closes and audits live listings. Migration `0016` and browser approval→publish path passed on the isolated branch | Registry evidence is manually reviewed and not independently validated by a provider; renewal/expiry, org team membership, and broader adversarial tests are absent |
+| Assessor qualification verification | Implemented; partially verified | Credential submission/history at `/assessor/verification`; admin decisions and history; assignment, evidence access, draft, and final review submission require active approved qualification | Integration contract checks schema lifecycle; a full calibrated multi-assessor authenticated journey and renewal/expiry remain unverified |
+| Skills Passport | Foundation implemented; not full universal passport | Private candidate page aggregates submitted project work, self-declared skill claims, and competencies from approved human-reviewed assessments; claims have explicit provenance labels and are editable/removable. Migration `0013` is verified on `proofwork-feature-test` only. Authenticated Passport E2E now verifies persistence, second-learner privacy, removal, and synthetic-account cleanup on that branch. | Qualifications, licences, issuer verification, correction/appeal workflow across all claim types, candidate-controlled per-record sharing, and downloadable/portable credential are not implemented |
+| Industry/occupation/skills taxonomy | Initial admin-managed foundation implemented; isolated schema contract verified | Admin route `/admin/taxonomy` manages industries, occupations, skill categories, skills, and occupation-skill links. Records are soft-deactivated and audited; suggested proficiency is clearly editorial. Migration `0021` and synthetic schema constraints were verified on `proofwork-feature-test`; legacy free-text fields remain unchanged. | Admin browser journey, external standard mappings, region-specific coverage, and integration into learner/employer forms remain unverified/not implemented |
+| Industry intelligence | Initial extensible foundation | Skill claims accept industry and occupation labels without restricting the pilot to technology | No normalized industry/occupation/qualification taxonomy, Zimbabwean standards mapping, or industry-specific assessment methods yet |
+| Candidate-to-employer discovery | Partial | Employer directory can display consented skills only for discoverable profiles with an approved assessment; employer-authored role tasks support introductions | Organization verification is implemented separately for opportunity publishing, but discovery access is not restricted to verified legal entities. No fine-grained evidence grants, robust search/filtering, saved profiles, or explainable candidate matching |
+| Opportunity marketplace | Foundation implemented; critical lifecycle E2E-tested on isolated branch | Employer can draft/submit listings for admin content review; learners can discover published open opportunities, apply, withdraw eligible applications, and see status; employers can progress applications; validation, ownership checks, row locks, audit events, and schema constraints are present. Migrations `0014`–`0015`, transactional schema contract, and a full synthetic employer/admin/learner browser journey passed on `proofwork-feature-test`. Publishing additionally requires a separately approved active organization verification case; suspension/revocation closes published listings. Discovery now ranks exact relevance cues from learner-owned skill claims and submitted project areas while retaining all listings. | Admin content approval remains separate from employer identity verification. Saved opportunities and candidate introductions/interviews as communication are not implemented; relevance cues do not cover preferences, assessed competencies, location, or eligibility |
+| Admin | Implemented; owner-reported access, partially tested | User management, access approvals, roles, disable/session revocation, rubric, assignments, moderation, settings, audit log | Privileged mutations not production-tested during this audit |
+| Notifications | Implemented; authenticated core lifecycle verified on isolated branch | Private per-user inbox and preferences. Transactional events cover professional-verification decisions, opportunity publication/rejection, application receipt/stage updates, employer-task invite/respond/submit/feedback, and learner assessment request/assignment/review-submission/final-decision events. Assessment events honor category preferences, use internal paths, and avoid including sensitive rationale in notification text. | Email, realtime, retention, and delivery/operational monitoring remain; no Production migration |
+| Messaging | Implemented; core mutation journey verified on isolated branch | Private two-person threads for opportunity applicants, employer tasks, assigned conflict-cleared assessor reviews, and shared learner cases for approved employers/assessors. Learner peer messaging requires both learners to opt in; peer discovery exposes only name and headline. Reads/writes check participant membership; includes unread state, private in-app notifications, blocking/unblocking, message reporting, moderator review queue, and a per-sender rate cap. | Migrations `0019`/`0020`, expanded Neon contract, and synthetic peer + employer-task E2E passed on `proofwork-feature-test` on 2026-12-02. Assessor/shared-case paths and moderator UI still need authenticated journey coverage; no email/realtime transport, group messaging, or attachments |
+| Explainable opportunity matching | Initial deterministic foundation | Published listings sort by exact normalized overlaps with the learner's own skill claims and submitted project areas; industry/occupation claims can add explanations. Every listing remains visible, and no employment-readiness score is presented. Pure logic has unit coverage. | No assessed competency, interest/preferences, experience, location, remote preference, eligibility or taxonomy matching; no saved searches; no authenticated browser journey against populated data |
+| Career guidance | Initial rule-based guidance implemented | Learner route `/dashboard/guidance` compares published opportunity requirements with positive ratings from approved assessments, submitted project areas, and self-declared claims. It shows source labels, skills to explore, generic practice/project ideas, optional milestones, and explains it is not AI or a hiring prediction. No schema migration required. | Learning resources are generic rather than curated; no saved pathways, explicit learner interest/preference profile, local taxonomy, or AI-generated suggestions |
+| Employment pathways | Partial | Shareable skill reports, employer opt-in discovery/tasks, separately reviewed organization identity for opportunity publishing, listings/applications, basic skill/project overlap cues, and explicitly labeled self-declared skills | Matching omits interests/preferences, location, eligibility and assessed competencies; saved listings, hiring integration, and placement tracking are absent; opportunity core workflow is verified only on the isolated branch |
+| Account management | Partial | Profile editing and password recovery | No self-service email change, password change, account deletion, or email verification UI |
+| API surface | Implemented; partially verified | Better Auth handler, upload presign/download, cron AI worker; other domain mutations are server actions | No generated OpenAPI contract or comprehensive route integration tests |
+| Deployment | Live HTTP verified; provenance unverified | Read-only Vercel CLI confirms the project and Ready deployment; Production environment database URLs connect to matching normalized Neon endpoints and both read the same ledger | Vercel reports no Git source/commit metadata; non-database Production values, logs, post-release headers and live authenticated workflows remain unverified |
+| Database | Implemented; Production migration state verified read-only | PostgreSQL/Neon, Drizzle, migrations through `0021`, ownership FKs/indexes, transactional workflows; all migrations through `0021` and integration contract are verified on `proofwork-feature-test` | Production ledger is at `0012`; `0013`–`0021` remain pending. All 13 target feature tables were absent in the latest catalog-only check. Neon reports six-hour/1-GB Instant Restore, but no restore test/snapshot schedule exists; least-privilege DB role remains unverified |
 
-| Symbol | Meaning |
-|--------|--------|
-| ✅ | Completed |
-| 🔄 | In progress |
-| ⬜ | Not started |
-| 🐛 | Known bug |
-| 🚫 | Blocked |
+## Priority follow-up
 
-## Phase 0 — Foundation
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Project initialisation | ✅ | package.json, tsconfig, configs |
-| Dependency installation | ✅ | All deps upgraded to stable: Next 16.4.5, React 19.0.0, Tailwind 4.3.4, Zod 4.6.7 |
-| TypeScript configuration | ✅ | Strict mode, path aliases, automatic react-jsx runtime |
-| Tailwind CSS setup | ✅ | Migrated to Tailwind CSS v4 (CSS-first, `@import "tailwindcss"`, `@theme inline` design tokens) |
-| shadcn/ui initialisation | ✅ | `components.json` configured; Button, Card, Input, Label, Badge, Separator created |
-| Next.js App Router setup | ✅ | Layout, page, error, not-found, loading verified |
-| Environment validation | ✅ | Zod v4-based schema with prettified error reporting |
-| Directory structure | ✅ | All domain directories created |
-| Git initialisation | ✅ | .gitignore, initial commit preserved, clean working tree |
-| Build verification | ✅ | Executed production build successfully (exit code 0, Turbopack & Webpack) |
-| Lint verification | ✅ | ESLint 9 flat config (`eslint.config.mjs`), 0 errors, 0 warnings |
-| Typecheck verification | ✅ | `tsc --noEmit` passed with 0 errors |
-| Dev server verification | ✅ | `next dev` verified via HTTP GET (Status 200, shadcn components rendered) |
-| Security audit | ✅ | High/Critical runtime vulnerabilities resolved (PostCSS upgraded to 8.5.32, Zod to 4.6.7) |
-| Documentation | ✅ | Architecture, feature status, roadmap, ADRs updated |
-
-## Phase 1 — UI Foundation
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Design system | ✅ | Core tokens, type scale, elevation, and global focus-visible treatment |
-| Public landing page | ✅ | Responsive hero, evidence report preview, process, assessor value proposition, and CTAs |
-| Navigation | ✅ | Responsive public navigation with mobile disclosure menu and workspace menu |
-| Authentication pages | ✅ | Login, learner registration, password-reset request, and reset forms are connected to Better Auth |
-| Learner dashboard shell | ✅ | Workspace overview, project and report sections, empty states |
-| Assessor dashboard shell | ✅ | Review queue, assessment workspace outline, and guidance sections |
-| Admin dashboard shell | ✅ | User and platform health sections |
-| Keyboard and screen-reader foundations | 🔄 | Landmarks, labels, native disclosure menus, and visible focus styles are in place; manual assistive-technology review remains |
-| Visual assets | ✅ | Lucide icons and a CSS-generated product report preview; no external asset dependency |
-| Production build | ✅ | `npm run build` passed with the application routes and server handlers |
-
-## Phase 2 — Authentication & Database
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Database schema | ✅ | Auth tables, learner-default role, and foreign keys defined with Drizzle |
-| Database migrations | ✅ | Migrations 0010–0012 were applied and verified on `proofwork-feature-test` and Production branch `br-cold-hill-beami78w` on 2026-11-19. |
-| Better Auth integration | ✅ | Neon HTTP adapter, Next route handler, and secure session policy |
-| User registration | ✅ | Email/password registration; role is server-controlled and defaults to learner |
-| Employer/assessor access requests | ✅ | Signup captures requested workspace; admins approve or decline at `/admin/users`; elevated roles are not self-assigned |
-| Login | ✅ | Email/password sign-in with workspace routing |
-| Session handling | ✅ | Seven-day database sessions and password-reset revocation |
-| RBAC | ✅ | Learner, assessor, moderator, admin, and employer roles enforced server-side; elevated roles require admin approval |
-| Protected routes | ✅ | Workspace pages require the matching authenticated role |
-| Password recovery | ✅ | One-hour reset token, generic request response, Resend delivery, and rate limits |
-| Runtime credentials | 🔄 | Local Neon and Better Auth values are present; the local auth URLs point to localhost. Resend key/sender values are present but delivery is unverified. A cron secret is present locally; Vercel configuration is unverified. OpenAI and R2 values are empty. |
-
-## Phase 3 — Learner Submissions
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Learner profiles | ✅ | Learner-owned headline, bio, and portfolio URL stored in Neon |
-| Project creation | ✅ | Owner-scoped projects with skill area and summary |
-| Submission forms | ✅ | Create drafts, save project narrative, record consent and submit |
-| Evidence links | ✅ | Learners can attach project, repository, and demo URLs to a draft |
-| Evidence uploads | 🔄 | Private R2 presigned uploads/downloads are implemented and constrained by MIME type and file length; R2 credentials and bucket CORS still need setup |
-| Submission versioning | ✅ | Submitted versions are immutable; a new draft starts the next version |
-| Submission status | ✅ | Live dashboard counts and per-project draft/submitted states |
-
-## Phase 4 — Assessment Engine
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Role catalog and competency definitions | ✅ | Admin-managed role and six entry-level frontend criteria; practitioner calibration remains a content task |
-| Role-specific challenge library | ✅ | Versioned challenge drafts can be edited and published after the rubric |
-| Versioned rubric management | ✅ | Admin UI edits draft criteria and anchors and publishes rubric versions |
-| Assessor assignment | ✅ | Admin assigns only assessors approved for the request's exact rubric version; self-review is blocked |
-| Conflict disclosure and calibration | ✅ | Assessors clear or recuse before reviewing; calibration is version-specific and approved by admin/moderator |
-| Learner challenge and verification request | ✅ | Learners submit a versioned role challenge and pair it with a portfolio version; employer discovery and AI analysis are explicit opt-ins |
-| Independent evidence-based assessments | ✅ | Assessor rating per competency cites portfolio or challenge evidence; drafts can be saved and submitted |
-| AI-assisted analysis | 🔄 | Structured Responses API worker is implemented and gated by learner consent and an admin setting; OpenAI credentials remain missing |
-| Background processing | ✅ | Authenticated worker route, Hobby-compatible daily Vercel Cron schedule, and bounded retry handling |
-| Disagreement moderation | ✅ | Two-level disagreement threshold flags requests; moderator/admin makes the final decision |
-
-## Phase 5 — Moderation & Reports
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Moderation workflow | ✅ | Decision queue includes independent ratings and advisory AI output |
-| Report generation | ✅ | Learner report preserves rubric version, assessor ratings, rationale, evidence references, and date |
-| Public verification | ✅ | Learner-created bearer links use random tokens stored only as SHA-256 hashes |
-| Report revocation | ✅ | Learners can revoke share links; admins/moderators can revoke an approved report |
-
-## Phase 6 — Administration
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Admin dashboard and assessment operations | ✅ | Live learner/review/report counts, assignment, moderation, and calibration review |
-| User management | ✅ | User listing, role assignment, disable/enable with session revocation; changes are audited |
-| Audit logs | ✅ | Recent 200 administrative, moderation, access, and report-sharing events |
-| Platform settings | ✅ | New requests, employer discovery, and AI assistance default off and are admin-controlled |
-| Employer profile discovery and report access | ✅ | Employer role sees only learner-opted-in profiles and opted-in approved roles; private report links are independently revocable |
-| Employer role tasks | ✅ | Employers can invite eligible opted-in learners; learners accept/decline, submit a response and optional link, and receive employer feedback |
-
-## Phase 7 — Testing & Deployment
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Unit tests | ✅ | Ten native Node tests cover assessment state/scoring and employer task transitions |
-| Integration tests | 🔄 | Disposable Neon schema and workflow contract test passes (`npm run test:integration`); route-handler integration coverage is not configured |
-| E2E tests | 🔄 | Playwright is installed; all seven read-only smoke checks passed against the live deployment on 2026-11-19. They cover landing-to-registration, employer request fields, and signed-out guards for all workspaces. Authenticated role approvals, employer tasks, assessment, and storage still need dedicated test accounts and service setup. |
-| Manual journey checklist | ✅ | `tests/e2e/README.md` defines role approval, privacy, employer-task, assessment, AI consent, account-disable, and responsive journeys |
-| Lint and typecheck | ✅ | `npm run lint` and `npm run typecheck` pass after the current changes |
-| Production build | ✅ | The Vercel build for commit `89e4351` completed successfully. A local Windows sandbox build hit filesystem `EPERM` during prerender; the hosted build is the release verification. |
-| Deployment config | ✅ | Commit `89e4351` is deployed to `proofwork-steel.vercel.app`; production page smoke checks returned HTTP 200 and the admin sign-in was confirmed by the owner. Daily worker schedule is configured; runtime behavior still needs owner review in Vercel logs. |
-
-## Known Security Advisories
-
-| Advisory | Severity | Package | Impact | Status |
-|----------|----------|---------|--------|--------|
-| Next.js CVEs (<16.3.0) | Critical/High | `next` | RCE, cache poisoning, DoS | **Resolved** by upgrade to Next.js 16.4.5 |
-| PostCSS source map disclosure | High | `postcss` | Arbitrary map file disclosure | **Resolved** by upgrade to PostCSS 8.5.32 |
-| Zod collection exhaustion | High | `zod` | Denial of Service | **Resolved** by upgrade to Zod 4.6.7 |
-| minimatch glob amplification | Moderate | `minimatch` (via eslint-config-next) | Dev-only build linting | Accepted dev-time dependency risk |
-| esbuild dev server request | Moderate | `esbuild` (via drizzle-kit) | Dev CLI execution only | Accepted dev-time dependency risk |
-
-## Technical Blockers
-
-- Production admin bootstrap is complete for `maringisanwaday@gmail.com`; the account is active, but its email remains unverified because signup verification is not configured.
-- Manual browser review of the updated signup, access approval, employer task, learner task, responsive, and keyboard journeys remains pending.
-- Local Resend and cron values are present but delivery/job execution are unverified; OpenAI and R2 values are absent locally. Vercel previously reported the core Neon/auth/app URL/cron variable names as already present, but their values and runtime behavior still need owner verification.
-- The test branch has a dedicated admin account; the manual registration/access-request and employer-task journeys still need to be exercised in the browser.
-- The Vercel cron runtime check, authenticated browser journeys beyond admin user-list access, and manual accessibility review remain owner/reviewer actions. The owner confirmed the admin hamburger menu opens User management and the user list loads; access-request review actions still need a test request.
-- Playwright browser smoke tests and a disposable-Neon database contract test are installed. Route-handler integration coverage is not configured; employer task state rules are covered by unit tests.
+1. Expand authenticated coverage for admin role management, file uploads, assessor/shared-case messaging and moderator message review. The assessment/report-sharing E2E and submit/notification/messaging journeys now pass on the isolated feature-test branch.
+2. Confirm the six-hour/1-GB Neon Instant Restore window is currently available and sufficient, verify a restore procedure, and recheck Production migration/schema state immediately before any owner-authorized migration.
+3. Configure and verify Resend only after the owner uses an owned sender domain; no owned domain is currently available.
+4. Provision no paid storage. If R2 is later chosen, owner must accept its usage billing first; alternatively keep links-only evidence until a no-surprise storage option is selected.
+5. Expand organization/assessor verification with expiry/renewal and adversarial authenticated tests; cover assessor/shared-case messaging and moderator report review in authenticated tests.
+6. Extend the new normalized industry/occupation/skills taxonomy into learner/employer workflows after admin journey verification; curate and validate any external standards mapping, issuer-backed portable credentials, account security controls, and opportunity matching across assessed competencies/interests/location/eligibility. Decide whether email verification, MFA, and account deletion fit the product scope.
+7. Review the four remaining moderate esbuild advisories via Drizzle Kit's legacy loader. The lockfile-only remediation removed the critical cross-spawn and TypeScript-ESLint/minimatch findings; the refreshed lockfile still needs a clean-install check.

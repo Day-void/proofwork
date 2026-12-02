@@ -1,44 +1,51 @@
 "use server";
 
-import { and, desc, eq, max } from "drizzle-orm";
+import { and, desc, eq, inArray, max } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod/v4";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/database";
-import { assessmentRole, challengeSubmission, learnerProject, platformSetting, projectSubmission, roleChallenge, rubricVersion, verificationRequest } from "@/lib/database/schema";
+import { transactionalDb } from "@/lib/database/transaction";
+import { assessmentRole, challengeSubmission, learnerProject, notification, notificationPreference, platformSetting, projectSubmission, roleChallenge, rubricVersion, user, verificationRequest } from "@/lib/database/schema";
+import { notificationValues } from "@/features/notifications/service";
 
 function database() {
   if (!db) throw new Error("The database is not configured.");
   return db;
 }
 
+function transactionDatabase() {
+  if (!transactionalDb) {
+    throw new Error("This challenge change needs a transaction-capable Neon connection. Configure DATABASE_URL_UNPOOLED and try again.");
+  }
+  return transactionalDb;
+}
+
 export async function startRoleChallenge(formData: FormData) {
   const session = await requireRole(["learner"]);
   const roleId = z.string().min(1).max(100).parse(formData.get("roleId"));
-  const store = database();
-  const [publishedChallenge] = await store.select().from(roleChallenge)
-    .innerJoin(assessmentRole, eq(roleChallenge.roleId, assessmentRole.id))
-    .where(and(eq(roleChallenge.roleId, roleId), eq(roleChallenge.status, "published"), eq(assessmentRole.active, true)))
-    .orderBy(desc(roleChallenge.version)).limit(1);
-  if (!publishedChallenge) throw new Error("This role does not have an active published challenge.");
-  const challenge = publishedChallenge.role_challenge;
-  const [draft] = await store.select({ id: challengeSubmission.id }).from(challengeSubmission).where(and(
-    eq(challengeSubmission.challengeId, challenge.id), eq(challengeSubmission.learnerId, session.user.id), eq(challengeSubmission.status, "draft"),
-  )).limit(1);
-  if (draft) redirect("/dashboard/assessment");
-  let created = false;
-  for (let attempt = 0; attempt < 3 && !created; attempt += 1) {
-    const [latest] = await store.select({ version: max(challengeSubmission.version) }).from(challengeSubmission).where(and(
+  database();
+  await transactionDatabase().transaction(async (tx) => {
+    const [challenge] = await tx.select().from(roleChallenge)
+      .where(and(eq(roleChallenge.roleId, roleId), eq(roleChallenge.status, "published")))
+      .orderBy(desc(roleChallenge.version)).for("update").limit(1);
+    if (!challenge) throw new Error("This role does not have an active published challenge.");
+    const [role] = await tx.select({ active: assessmentRole.active }).from(assessmentRole)
+      .where(eq(assessmentRole.id, roleId)).limit(1);
+    if (!role?.active) throw new Error("This role does not have an active published challenge.");
+    const [draft] = await tx.select({ id: challengeSubmission.id }).from(challengeSubmission).where(and(
+      eq(challengeSubmission.challengeId, challenge.id), eq(challengeSubmission.learnerId, session.user.id), eq(challengeSubmission.status, "draft"),
+    )).limit(1);
+    if (draft) return;
+    const [latest] = await tx.select({ version: max(challengeSubmission.version) }).from(challengeSubmission).where(and(
       eq(challengeSubmission.challengeId, challenge.id), eq(challengeSubmission.learnerId, session.user.id),
     ));
-    try {
-      await store.insert(challengeSubmission).values({ id: crypto.randomUUID(), challengeId: challenge.id, learnerId: session.user.id, version: (latest?.version ?? 0) + 1 });
-      created = true;
-    } catch (error) {
-      if (attempt === 2) throw error;
-    }
-  }
+    await tx.insert(challengeSubmission).values({
+      id: crypto.randomUUID(), challengeId: challenge.id, learnerId: session.user.id,
+      version: (latest?.version ?? 0) + 1,
+    });
+  });
   revalidatePath("/dashboard/assessment");
   redirect("/dashboard/assessment");
 }
@@ -63,11 +70,16 @@ async function saveChallenge(formData: FormData, submit: boolean) {
     .from(challengeSubmission).innerJoin(roleChallenge, eq(challengeSubmission.challengeId, roleChallenge.id))
     .where(and(eq(challengeSubmission.id, submissionId), eq(challengeSubmission.learnerId, session.user.id), eq(challengeSubmission.status, "draft"), eq(roleChallenge.status, "published"))).limit(1);
   if (!submission) throw new Error("Draft challenge submission not found.");
-  await store.update(challengeSubmission).set({
+  const [updated] = await store.update(challengeSubmission).set({
     ...values,
     status: submit ? "submitted" : "draft",
     submittedAt: submit ? new Date() : null,
-  }).where(eq(challengeSubmission.id, submissionId));
+  }).where(and(
+    eq(challengeSubmission.id, submissionId),
+    eq(challengeSubmission.learnerId, session.user.id),
+    eq(challengeSubmission.status, "draft"),
+  )).returning({ id: challengeSubmission.id });
+  if (!updated) throw new Error("This challenge draft has already been submitted. Refresh the page to see its status.");
   revalidatePath("/dashboard/assessment");
   redirect(submit ? "/dashboard/assessment?challengeSubmitted=1" : "/dashboard/assessment?challengeSaved=1");
 }
@@ -116,11 +128,32 @@ export async function createVerificationRequest(formData: FormData) {
     eq(verificationRequest.challengeSubmissionId, values.challengeSubmissionId),
   )).limit(1);
   if (existing) throw new Error("A verification request already exists for these submitted versions.");
-  await store.insert(verificationRequest).values({
-    id: crypto.randomUUID(), learnerId: session.user.id, roleId: values.roleId,
-    rubricVersionId: role.rubricId, portfolioSubmissionId: values.portfolioSubmissionId,
-    challengeSubmissionId: values.challengeSubmissionId, status: "submitted", discoverable: profileDiscoverable,
-    aiAnalysisConsent: values.aiAnalysisConsent,
+  const requestId = crypto.randomUUID();
+  await transactionDatabase().transaction(async (tx) => {
+    await tx.insert(verificationRequest).values({
+      id: requestId, learnerId: session.user.id, roleId: values.roleId,
+      rubricVersionId: role.rubricId, portfolioSubmissionId: values.portfolioSubmissionId,
+      challengeSubmissionId: values.challengeSubmissionId, status: "submitted", discoverable: profileDiscoverable,
+      aiAnalysisConsent: values.aiAnalysisConsent,
+    });
+    const reviewers = await tx.select({ id: user.id }).from(user).where(and(
+      inArray(user.role, ["admin", "moderator"]), eq(user.disabled, false),
+    ));
+    if (reviewers.length) {
+      const preferences = await tx.select({ userId: notificationPreference.userId, enabled: notificationPreference.enabled })
+        .from(notificationPreference)
+        .where(and(inArray(notificationPreference.userId, reviewers.map(({ id }) => id)), eq(notificationPreference.category, "assessment")));
+      const optedOut = new Set(preferences.filter(({ enabled }) => !enabled).map(({ userId }) => userId));
+      const notifications = reviewers.filter(({ id }) => !optedOut.has(id)).map(({ id }) => notificationValues({
+        userId: id,
+        category: "assessment",
+        title: "Assessment request submitted",
+        body: "A learner submitted an assessment request that is ready for assessor assignment.",
+        href: "/admin/assessments",
+        dedupeKey: `assessment-request:${requestId}:submitted`,
+      }));
+      if (notifications.length) await tx.insert(notification).values(notifications).onConflictDoNothing();
+    }
   });
   revalidatePath("/dashboard/assessment");
   revalidatePath("/admin/assessments");

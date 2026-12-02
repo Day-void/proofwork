@@ -1,6 +1,7 @@
 import {
   boolean,
   check,
+  AnyPgColumn,
   index,
   integer,
   jsonb,
@@ -10,6 +11,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { OpportunityType } from "@/lib/domain/opportunities.mjs";
 
 export const userRoles = ["learner", "assessor", "moderator", "admin", "employer"] as const;
 export type UserRole = (typeof userRoles)[number];
@@ -74,9 +76,150 @@ export const learnerProfile = pgTable("learner_profile", {
   bio: text("bio"),
   portfolioUrl: text("portfolio_url"),
   discoverable: boolean("discoverable").notNull().default(false),
+  allowPeerMessages: boolean("allow_peer_messages").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [uniqueIndex("learner_profile_user_unique").on(table.userId)]);
+
+// Learner-entered claims are always self-declared. Verified competency records
+// continue to come from the separately versioned human assessment workflow.
+export const learnerSkill = pgTable("learner_skill", {
+  id: text("id").primaryKey(),
+  learnerId: text("learner_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  industry: text("industry"),
+  occupation: text("occupation"),
+  proficiency: text("proficiency").$type<"learning" | "capable" | "advanced">().notNull().default("learning"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("learner_skill_owner_name_unique").on(table.learnerId, table.name),
+  index("learner_skill_owner_idx").on(table.learnerId),
+  index("learner_skill_industry_idx").on(table.industry),
+  check("learner_skill_proficiency_check", sql`${table.proficiency} IN ('learning', 'capable', 'advanced')`),
+]);
+
+export const taxonomyTermKinds = ["industry", "occupation", "skill_category", "skill"] as const;
+export type TaxonomyTermKind = (typeof taxonomyTermKinds)[number];
+
+// This is an editable ProofWork catalog, not an assertion that a learner or
+// employer has been verified against an external occupational standard.
+export const taxonomyTerm = pgTable("taxonomy_term", {
+  id: text("id").primaryKey(),
+  kind: text("kind").$type<TaxonomyTermKind>().notNull(),
+  parentId: text("parent_id").references((): AnyPgColumn => taxonomyTerm.id, { onDelete: "restrict" }),
+  slug: text("slug").notNull(),
+  label: text("label").notNull(),
+  description: text("description"),
+  classificationScheme: text("classification_scheme"),
+  externalCode: text("external_code"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("taxonomy_term_slug_unique").on(table.slug),
+  uniqueIndex("taxonomy_term_external_code_unique").on(table.classificationScheme, table.externalCode)
+    .where(sql`${table.classificationScheme} IS NOT NULL AND ${table.externalCode} IS NOT NULL`),
+  index("taxonomy_term_kind_active_label_idx").on(table.kind, table.isActive, table.label),
+  index("taxonomy_term_parent_idx").on(table.parentId),
+  check("taxonomy_term_kind_check", sql`${table.kind} IN ('industry', 'occupation', 'skill_category', 'skill')`),
+  check("taxonomy_term_label_length_check", sql`char_length(${table.label}) BETWEEN 2 AND 120`),
+  check("taxonomy_term_slug_format_check", sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+  check("taxonomy_term_external_pair_check", sql`(${table.classificationScheme} IS NULL) = (${table.externalCode} IS NULL)`),
+]);
+
+export const taxonomyOccupationSkill = pgTable("taxonomy_occupation_skill", {
+  id: text("id").primaryKey(),
+  occupationId: text("occupation_id").notNull().references(() => taxonomyTerm.id, { onDelete: "restrict" }),
+  skillId: text("skill_id").notNull().references(() => taxonomyTerm.id, { onDelete: "restrict" }),
+  suggestedProficiency: text("suggested_proficiency").$type<"learning" | "capable" | "advanced">(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("taxonomy_occupation_skill_unique").on(table.occupationId, table.skillId),
+  index("taxonomy_occupation_skill_skill_idx").on(table.skillId, table.isActive),
+  check("taxonomy_occupation_skill_proficiency_check", sql`${table.suggestedProficiency} IS NULL OR ${table.suggestedProficiency} IN ('learning', 'capable', 'advanced')`),
+  check("taxonomy_occupation_skill_distinct_terms_check", sql`${table.occupationId} <> ${table.skillId}`),
+]);
+
+export const opportunity = pgTable("opportunity", {
+  id: text("id").primaryKey(),
+  employerId: text("employer_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  industry: text("industry").notNull(),
+  occupation: text("occupation").notNull(),
+  type: text("type").$type<OpportunityType>().notNull(),
+  workMode: text("work_mode").$type<"onsite" | "hybrid" | "remote">().notNull(),
+  location: text("location"),
+  compensation: text("compensation").notNull(),
+  voluntary: boolean("voluntary").notNull().default(false),
+  requiredSkills: jsonb("required_skills").$type<string[]>().notNull().default([]),
+  mandatoryRequirements: text("mandatory_requirements").notNull(),
+  applicationDeadline: timestamp("application_deadline", { withTimezone: true }),
+  status: text("status").$type<"draft" | "pending_review" | "published" | "rejected" | "closed">().notNull().default("draft"),
+  reviewNote: text("review_note"),
+  reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("opportunity_employer_status_idx").on(table.employerId, table.status),
+  index("opportunity_public_search_idx").on(table.status, table.industry, table.type),
+  check("opportunity_type_check", sql`${table.type} IN ('permanent', 'temporary', 'contract', 'freelance', 'internship', 'apprenticeship', 'graduate_programme', 'project', 'seasonal', 'volunteer')`),
+  check("opportunity_work_mode_check", sql`${table.workMode} IN ('onsite', 'hybrid', 'remote')`),
+  check("opportunity_status_check", sql`${table.status} IN ('draft', 'pending_review', 'published', 'rejected', 'closed')`),
+  check("opportunity_skills_array_check", sql`jsonb_typeof(${table.requiredSkills}) = 'array'`),
+]);
+
+export const opportunityApplication = pgTable("opportunity_application", {
+  id: text("id").primaryKey(),
+  opportunityId: text("opportunity_id").notNull().references(() => opportunity.id, { onDelete: "cascade" }),
+  candidateId: text("candidate_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  statement: text("statement").notNull(),
+  status: text("status").$type<"submitted" | "under_review" | "interview" | "offered" | "declined" | "withdrawn">().notNull().default("submitted"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("opportunity_application_candidate_unique").on(table.opportunityId, table.candidateId),
+  index("opportunity_application_candidate_idx").on(table.candidateId, table.status),
+  check("opportunity_application_status_check", sql`${table.status} IN ('submitted', 'under_review', 'interview', 'offered', 'declined', 'withdrawn')`),
+]);
+
+export const notification = pgTable("notification", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  category: text("category").$type<"application" | "opportunity" | "verification" | "assessment" | "account" | "message">().notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  href: text("href").notNull(),
+  dedupeKey: text("dedupe_key").notNull(),
+  readAt: timestamp("read_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("notification_user_dedupe_unique").on(table.userId, table.dedupeKey),
+  index("notification_user_created_idx").on(table.userId, table.createdAt),
+  index("notification_user_unread_idx").on(table.userId, table.readAt),
+  check("notification_category_check", sql`${table.category} IN ('application', 'opportunity', 'verification', 'assessment', 'account', 'message')`),
+  check("notification_title_length_check", sql`char_length(${table.title}) BETWEEN 1 AND 160`),
+  check("notification_body_length_check", sql`char_length(${table.body}) BETWEEN 1 AND 500`),
+  check("notification_href_internal_check", sql`${table.href} LIKE '/%' AND ${table.href} NOT LIKE '//%'`),
+]);
+
+export const notificationPreference = pgTable("notification_preference", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  category: text("category").$type<"application" | "opportunity" | "verification" | "assessment" | "account" | "message">().notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("notification_preference_user_category_unique").on(table.userId, table.category),
+  index("notification_preference_user_idx").on(table.userId),
+  check("notification_preference_category_check", sql`${table.category} IN ('application', 'opportunity', 'verification', 'assessment', 'account', 'message')`),
+]);
 
 export const learnerProject = pgTable("learner_project", {
   id: text("id").primaryKey(),
@@ -335,6 +478,40 @@ export const workspaceAccessRequest = pgTable("workspace_access_request", {
   check("workspace_access_request_status_check", sql`${table.status} IN ('pending', 'approved', 'declined')`),
 ]);
 
+// Workspace approval grants product access; this separate case records legal
+// organization or professional qualification evidence reviewed by an admin.
+// Case rows are retained so review and suspension history is auditable.
+export const professionalVerification = pgTable("professional_verification", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  kind: text("kind").$type<"organization" | "assessor">().notNull(),
+  subjectName: text("subject_name").notNull(),
+  country: text("country").notNull(),
+  registrationNumber: text("registration_number"),
+  website: text("website"),
+  qualificationTitle: text("qualification_title"),
+  issuerName: text("issuer_name"),
+  evidenceUrl: text("evidence_url").notNull(),
+  applicantNote: text("applicant_note").notNull(),
+  status: text("status").$type<"pending" | "approved" | "rejected" | "suspended" | "revoked">().notNull().default("pending"),
+  reviewNote: text("review_note"),
+  reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("professional_verification_user_kind_created_idx").on(table.userId, table.kind, table.createdAt),
+  index("professional_verification_status_created_idx").on(table.status, table.createdAt),
+  uniqueIndex("professional_verification_active_user_kind_unique").on(table.userId, table.kind)
+    .where(sql`${table.status} IN ('pending', 'approved')`),
+  check("professional_verification_kind_check", sql`${table.kind} IN ('organization', 'assessor')`),
+  check("professional_verification_status_check", sql`${table.status} IN ('pending', 'approved', 'rejected', 'suspended', 'revoked')`),
+  check("professional_verification_note_check", sql`char_length(${table.applicantNote}) <= 1500`),
+  check("professional_verification_subject_check", sql`char_length(${table.subjectName}) BETWEEN 2 AND 160`),
+  check("professional_verification_country_check", sql`char_length(${table.country}) BETWEEN 2 AND 100`),
+]);
+
 export const employerTask = pgTable("employer_task", {
   id: text("id").primaryKey(),
   employerId: text("employer_id").notNull().references(() => user.id, { onDelete: "cascade" }),
@@ -354,6 +531,76 @@ export const employerTask = pgTable("employer_task", {
   index("employer_task_employer_status_idx").on(table.employerId, table.status),
   index("employer_task_learner_status_idx").on(table.learnerId, table.status),
   check("employer_task_status_check", sql`${table.status} IN ('invited', 'accepted', 'declined', 'submitted', 'reviewed')`),
+]);
+
+// Direct conversations are limited to exactly two participants. Relationship
+// authorization is re-checked by server actions; the participant table is the
+// source of truth for every read and write.
+export const conversation = pgTable("conversation", {
+  id: text("id").primaryKey(),
+  kind: text("kind").$type<"application" | "task" | "review" | "peer" | "learner_case">().notNull(),
+  referenceId: text("reference_id"),
+  pairKey: text("pair_key").notNull(),
+  createdBy: text("created_by").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("conversation_pair_key_unique").on(table.pairKey),
+  index("conversation_kind_reference_idx").on(table.kind, table.referenceId),
+  check("conversation_kind_reference_check", sql`(
+    (${table.kind} = 'peer' AND ${table.referenceId} IS NULL)
+    OR (${table.kind} <> 'peer' AND ${table.referenceId} IS NOT NULL)
+  )`),
+]);
+
+export const conversationParticipant = pgTable("conversation_participant", {
+  id: text("id").primaryKey(),
+  conversationId: text("conversation_id").notNull().references(() => conversation.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  lastReadAt: timestamp("last_read_at", { withTimezone: true }),
+  joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("conversation_participant_unique").on(table.conversationId, table.userId),
+  index("conversation_participant_user_idx").on(table.userId, table.conversationId),
+]);
+
+export const directMessage = pgTable("direct_message", {
+  id: text("id").primaryKey(),
+  conversationId: text("conversation_id").notNull().references(() => conversation.id, { onDelete: "cascade" }),
+  senderId: text("sender_id").notNull().references(() => user.id, { onDelete: "restrict" }),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("direct_message_conversation_created_idx").on(table.conversationId, table.createdAt),
+  index("direct_message_sender_created_idx").on(table.senderId, table.createdAt),
+  check("direct_message_body_length_check", sql`char_length(${table.body}) BETWEEN 1 AND 4000`),
+]);
+
+export const userBlock = pgTable("user_block", {
+  id: text("id").primaryKey(),
+  blockerId: text("blocker_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  blockedId: text("blocked_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("user_block_pair_unique").on(table.blockerId, table.blockedId),
+  index("user_block_blocked_idx").on(table.blockedId, table.blockerId),
+  check("user_block_distinct_users_check", sql`${table.blockerId} <> ${table.blockedId}`),
+]);
+
+export const messageReport = pgTable("message_report", {
+  id: text("id").primaryKey(),
+  messageId: text("message_id").notNull().references(() => directMessage.id, { onDelete: "cascade" }),
+  reporterId: text("reporter_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  status: text("status").$type<"open" | "reviewed" | "resolved" | "dismissed">().notNull().default("open"),
+  reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("message_reporter_unique").on(table.messageId, table.reporterId),
+  index("message_report_status_created_idx").on(table.status, table.createdAt),
+  check("message_report_reason_length_check", sql`char_length(${table.reason}) BETWEEN 10 AND 1000`),
+  check("message_report_status_check", sql`${table.status} IN ('open', 'reviewed', 'resolved', 'dismissed')`),
 ]);
 
 export const aiAnalysisJob = pgTable("ai_analysis_job", {
@@ -384,7 +631,20 @@ export const competencyRating = pgTable("competency_rating", {
 export const databaseSchema = {
   ...authSchema,
   learnerProfile,
+  learnerSkill,
+  taxonomyTerm,
+  taxonomyOccupationSkill,
+  opportunity,
+  opportunityApplication,
+  notification,
+  notificationPreference,
+  conversation,
+  conversationParticipant,
+  directMessage,
+  userBlock,
+  messageReport,
   workspaceAccessRequest,
+  professionalVerification,
   employerTask,
   learnerProject,
   projectSubmission,

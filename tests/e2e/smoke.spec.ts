@@ -28,7 +28,7 @@ test.describe("public entry and guest access", () => {
     await expect(page.getByLabel("Why do you need this workspace?")).toHaveCount(0);
   });
 
-  for (const route of ["/dashboard", "/assessor", "/employer", "/admin", "/admin/users"]) {
+  for (const route of ["/dashboard", "/dashboard/passport", "/dashboard/guidance", "/dashboard/opportunities", "/assessor", "/employer", "/employer/opportunities", "/admin", "/admin/users", "/admin/opportunities"]) {
     test(`${route} redirects a signed-out visitor to login`, async ({ page }) => {
       await page.goto(route);
 

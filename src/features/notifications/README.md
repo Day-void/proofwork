@@ -1,2 +1,11 @@
-# Notifications Feature
-User notification system.
+# In-app notifications
+
+The private inbox is available at `/dashboard/notifications` for every authenticated workspace role. The shared workspace hamburger links to it without changing the primary navbar. It currently records organization/assessor verification decisions, opportunity publication/rejection, new applications, and employer application-stage updates.
+
+Each notification belongs to one user, has a unique event key to prevent duplicate inserts, and stores only an internal ProofWork path. Domain notifications are inserted in the same transaction as the action that caused them. Read actions are authenticated and scoped to the current user's ID. The page shows up to 100 newest records and supports individual and bulk read state.
+
+Learners and workspace users can manage application, opportunity, professional verification, and assessment notification categories at `/dashboard/notifications/preferences`. Important account and platform notices remain enabled. Preferences are stored per user and category, and disabled categories suppress future in-app events when the event is created; existing inbox items are retained. Preference updates use an authenticated upsert and do not alter event history.
+
+Assessment notifications cover learner review requests (to enabled admins/moderators), assessor assignments, submitted assessor reviews (to enabled admins/moderators), and final decisions (to the learner). Producers use the same transaction as the assessment state change, deduplicate by event key, link to an internal role-appropriate page, and omit assessor/admin rationale from notification copy. The guarded authenticated lifecycle E2E verifies request, assignment, review submission, and final decision on the isolated feature-test branch.
+
+Migrations `0017_abnormal_random.sql` and `0018_polite_green_goblin.sql` are additive and have been applied to the disposable `proofwork-feature-test` branch only. Production has not been migrated. Authenticated browser journeys verify inbox privacy, read state, preference persistence, task notifications, and the assessment notification lifecycle, with synthetic account cleanup on that branch. Email delivery, announcements, realtime updates, and retention/archiving remain outstanding.

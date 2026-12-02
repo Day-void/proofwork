@@ -5,6 +5,7 @@ import { getCurrentSession } from "@/lib/auth/guards";
 import { db } from "@/lib/database";
 import { learnerProject, projectSubmission, uploadSession, user } from "@/lib/database/schema";
 import { createR2PresignedUrl } from "@/lib/storage/r2";
+import { logger } from "@/lib/observability/logger";
 
 const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"] as const;
 
@@ -28,7 +29,10 @@ export async function POST(request: Request) {
     await db.insert(uploadSession).values({ id: uploadSessionId, userId: session.user.id, submissionId: parsed.data.submissionId, objectKey, contentType: parsed.data.contentType, byteSize: parsed.data.byteSize, expiresAt: new Date(Date.now() + 5 * 60 * 1000) });
     return NextResponse.json({ uploadUrl, objectKey, uploadSessionId });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Storage is unavailable.";
-    return NextResponse.json({ error: message }, { status: 503 });
+    logger.error("Evidence upload preparation failed", {
+      provider: "r2",
+      errorType: error instanceof Error ? error.name : "unknown",
+    });
+    return NextResponse.json({ error: "File storage is temporarily unavailable. Try again later." }, { status: 503 });
   }
 }
