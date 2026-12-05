@@ -18,4 +18,16 @@ for (const route of publicRoutes) {
 
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
+
+  test(`${route.name} dark appearance has no automated WCAG 2.2 A/AA violations`, async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem("proofwork-appearance", "dark"));
+    await page.goto(route.path);
+    await expect(page.getByRole("main")).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  });
 }

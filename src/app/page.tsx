@@ -1,22 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
   Check,
   CircleDot,
+  CirclePlay,
   ClipboardCheck,
   Eye,
   FileCheck2,
+  GraduationCap,
   Layers3,
-  ShieldCheck,
+  Rocket,
   Sparkles,
+  ShieldCheck,
   Target,
+  Users,
 } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import heroStyles from "./home-hero.module.css";
 
 const steps = [
   { icon: Layers3, title: "Show real work", text: "Create a project and explain the decisions and process behind it.", status: "Available now" },
@@ -26,52 +31,62 @@ const steps = [
 
 const competencies = ["Technical execution", "Problem solving", "Communication", "Accessibility", "Quality and reliability", "Role-specific practice"];
 
+const heroFeatures = [
+  { icon: GraduationCap, title: "Build Skills", text: "Learn through projects." },
+  { icon: ShieldCheck, title: "Get Verified", text: "Prove your abilities." },
+  { icon: Rocket, title: "Unlock Opportunities", text: "Connect with employers." },
+  { icon: Users, title: "Grow Together", text: "Join a supportive community." },
+];
+
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-white text-navy-950">
       <SiteHeader />
 
-      <section className="relative isolate overflow-hidden bg-navy-950 text-white">
+      <section className={heroStyles.hero}>
         <Image
           src="/images/Hero_image.jpeg"
-          alt=""
+          alt="Learner in a dark hoodie looking out over a city at sunset, with a laptop, books, coffee mug, and headphones nearby."
           fill
           priority
           sizes="100vw"
-          className="-z-20 object-cover object-[40%_center] sm:object-center"
+          className={heroStyles.background}
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-950/65 to-navy-950/20" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/60 via-transparent to-navy-950/10" />
-        <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:min-h-[790px] lg:gap-16">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-navy-950/35 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"><span className="size-1.5 rounded-full bg-accent-400" /> Evidence for practical skills</div>
-            <h1 className="mt-6 max-w-full text-balance text-[1.875rem] font-bold leading-[1.08] tracking-[-.045em] sm:text-5xl lg:text-[3.5rem]">Make your skills visible.<br /><span className="text-accent-300">Back them with proof.</span></h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8">Build a portfolio around real projects, document how you work, and prepare for role-based skills verification.</p>
-            <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-12 bg-accent-400 px-6 font-semibold text-navy-950 hover:bg-accent-300"><Link href="/register">Create your portfolio <ArrowRight className="ml-2 size-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline" className="h-12 border-white/35 bg-white/10 px-6 text-white hover:bg-white/15"><a href="#how-it-works">See how it works <ArrowDown className="ml-2 size-4" /></a></Button>
+        <div aria-hidden="true" className={heroStyles.shade} />
+        <div className={heroStyles.scene}>
+          <div className={heroStyles.copy}>
+            <h1 className={heroStyles.brand}>
+              <span className="sr-only">Make your skills visible. Back them with proof.</span>
+              <Image src="/icons/proofwork-navbar.svg" alt="ProofWork" width={560} height={112} priority />
+            </h1>
+            <p className={heroStyles.tagline}>Learn <span aria-hidden="true">•</span> Build <span aria-hidden="true">•</span> Prove</p>
+            <p className={heroStyles.description}>Gain real skills. Showcase your talent. Step into greater opportunities.</p>
+            <div className={heroStyles.actions}>
+              <Button asChild size="lg" className={heroStyles.primaryAction}>
+                <Link href="/register">Create your portfolio <ArrowRight className="ml-2 size-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className={heroStyles.secondaryAction}>
+                <a href="#how-it-works">See how it works <CirclePlay size={19} aria-hidden="true" /></a>
+              </Button>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85"><span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-accent-300" /> Private by default</span><span className="inline-flex items-center gap-2"><FileCheck2 size={16} className="text-accent-300" /> Evidence-led</span></div>
           </div>
 
-          <div aria-label="What you can do with ProofWork" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {[
-              { icon: Layers3, title: "Build practical skills", text: "Start with real projects and show how you work." },
-              { icon: FileCheck2, title: "Demonstrate your work", text: "Submit versioned projects with connected evidence." },
-              { icon: Sparkles, title: "AI-assisted review", text: "Optional AI support complements human assessment." },
-              { icon: BadgeCheck, title: "Skills Passport", text: "Keep assessed skills and self-declared claims together." },
-              { icon: Target, title: "Explore opportunities", text: "Find published roles related to your skills and work." },
-            ].map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-2xl border border-white/15 bg-[rgba(15,18,30,0.40)] p-4 shadow-lg shadow-black/10 backdrop-blur-[12px] motion-safe:transition-colors hover:bg-[rgba(15,18,30,0.54)] sm:p-5">
-                <span className="grid size-9 place-items-center rounded-xl border border-violet-200/15 bg-violet-300/10 text-violet-200"><Icon size={18} aria-hidden="true" /></span>
-                <h2 className="mt-4 text-sm font-semibold leading-5 text-white">{title}</h2>
-                <p className="mt-1.5 text-xs leading-5 text-white/80">{text}</p>
-              </article>
+          <div className={heroStyles.features} role="group" aria-label="ProofWork benefits">
+            {[heroFeatures.slice(0, 2), heroFeatures.slice(2)].map((column, columnIndex) => (
+              <ul key={columnIndex} className={heroStyles.featureColumn}>
+                {column.map(({ icon: Icon, title, text }) => (
+                  <li key={title} className={heroStyles.feature}>
+                    <span className={heroStyles.featureIcon}><Icon size={30} aria-hidden="true" /></span>
+                    <span className={heroStyles.featureCopy}>
+                      <span className={heroStyles.featureTitle}>{title}</span>
+                      <span className={heroStyles.featureText}>{text}</span>
+                    </span>
+                    <span className={heroStyles.featureArrow} aria-hidden="true"><ArrowRight size={15} /></span>
+                  </li>
+                ))}
+              </ul>
             ))}
           </div>
-        </div>
-        <div className="relative border-t border-navy-900/10 bg-white/65">
-          <div className="mx-auto grid max-w-7xl gap-3 px-5 py-5 text-sm font-medium text-navy-800 sm:grid-cols-3 sm:px-8 sm:py-6 sm:gap-6"><div className="flex items-center gap-2"><ShieldCheck size={17} className="text-accent-700" /> Private project workspace</div><div className="flex items-center gap-2"><CircleDot size={17} className="text-accent-700" /> Versioned submissions</div><div className="flex items-center gap-2"><FileCheck2 size={17} className="text-accent-700" /> Project evidence links</div></div>
         </div>
       </section>
 
@@ -82,7 +97,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="for-learners" className="scroll-mt-20 border-y border-surface-200 bg-[#f6faff] px-5 py-14 sm:px-8 sm:py-16">
+      <section id="for-learners" className="scroll-mt-20 border-y border-surface-200 bg-surface-50 px-5 py-14 sm:px-8 sm:py-16">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
           <div><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-800">For learners</div><h2 className="mt-3 text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">Show the work behind your skills.</h2><p className="mt-4 text-base leading-7 text-surface-600">Start with projects you have already made. Describe your choices, add evidence links, and keep each submitted version intact.</p><Button asChild className="mt-6 bg-navy-900 text-white hover:bg-navy-800"><Link href="/register">Start your portfolio <ArrowRight className="ml-2 size-4" /></Link></Button></div>
           <div className="grid gap-3 sm:grid-cols-2">{[{ icon: FileCheck2, title: "Evidence stays connected", text: "Attach demos and repositories to the project they support." }, { icon: Eye, title: "Private by default", text: "Projects stay in your workspace until you choose to share a verified result." }, { icon: Layers3, title: "Keep your versions", text: "Submitted work stays as a record while revisions can become a new version." }, { icon: Sparkles, title: "Know what comes next", text: "The next step is a role-aligned challenge and an independent assessor review." }].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-xl border border-surface-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-accent-200 hover:shadow-subtle sm:p-5"><span className="grid size-9 place-items-center rounded-lg bg-accent-50 text-accent-800"><Icon size={18} /></span><h3 className="mt-3 text-sm font-semibold">{title}</h3><p className="mt-1.5 text-xs leading-5 text-surface-600">{text}</p></article>)}</div>
@@ -91,7 +106,7 @@ export default function HomePage() {
 
       <section className="px-5 py-16 sm:px-8 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_.9fr] lg:items-center">
-          <div><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-800">Role-specific, not one-size-fits-all</div><h2 className="mt-3 text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">A useful review looks at more than one skill.</h2><p className="mt-4 max-w-xl text-base leading-7 text-surface-600">The assessment model is being designed around role-relevant competencies. A future report should show the evidence and reasoning behind each rating, not just a single unexplained score.</p><div className="mt-5 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800"><BadgeCheck size={15} /> Assessment framework in development</div></div>
+          <div><div className="text-xs font-semibold uppercase tracking-[.18em] text-accent-800">Role-specific, not one-size-fits-all</div><h2 className="mt-3 text-[2rem] font-medium leading-tight tracking-[-.04em] sm:text-[2.25rem]">A useful review looks at more than one skill.</h2><p className="mt-4 max-w-xl text-base leading-7 text-surface-600">The assessment model is being designed around role-relevant competencies. A future report should show the evidence and reasoning behind each rating, not just a single unexplained score.</p><div className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface-100 px-3 py-1.5 text-xs font-semibold text-navy-800"><BadgeCheck size={15} /> Assessment framework in development</div></div>
           <div className="rounded-2xl border border-surface-200 bg-white p-6 shadow-subtle sm:p-7"><div className="flex items-center justify-between gap-4"><div><div className="text-[10px] font-semibold uppercase tracking-[.16em] text-surface-500">Example role lens</div><h3 className="mt-1 text-lg font-semibold">Frontend development</h3></div><span className="grid size-10 place-items-center rounded-xl bg-accent-50 text-accent-800"><Target size={20} /></span></div><ul className="mt-5 grid gap-2 sm:grid-cols-2">{competencies.map((item) => <li key={item} className="flex items-center gap-2 rounded-lg bg-surface-50 px-3 py-2.5 text-sm text-navy-800"><Check size={15} className="shrink-0 text-accent-700" /> {item}</li>)}</ul><p className="mt-4 text-xs leading-5 text-surface-500">Example competencies only. The rubric and scoring standards still need to be defined and reviewed.</p></div>
         </div>
       </section>
@@ -105,10 +120,10 @@ export default function HomePage() {
       <section className="bg-accent-50 px-5 py-8 sm:px-8 sm:py-9"><div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="text-xs font-semibold uppercase tracking-[.16em] text-accent-800">Start with your work</div><h2 className="mt-1 text-xl font-semibold tracking-[-.03em] sm:text-2xl">Build a portfolio that can grow into proof.</h2></div><Button asChild className="h-11 bg-accent-400 px-5 font-semibold text-navy-950 hover:bg-accent-300"><Link href="/register">Create your portfolio <ArrowRight className="ml-2 size-4" /></Link></Button></div></section>
 
       <footer className="relative overflow-hidden bg-navy-950 px-5 text-white sm:px-8">
-        <div aria-hidden="true" className="absolute inset-0 opacity-40" style={{ backgroundImage: "radial-gradient(ellipse at 12% 100%, rgba(20,184,166,.22), transparent 42%), radial-gradient(ellipse at 90% 0%, rgba(65,110,192,.2), transparent 38%)" }} />
+        <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: "linear-gradient(135deg, rgba(118,86,184,.10), transparent 44%)" }} />
         <div className="relative mx-auto max-w-7xl">
           <div className="grid gap-x-8 gap-y-6 py-7 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.25fr] lg:gap-8 lg:py-8">
-            <div className="max-w-xs"><Link href="/" className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400" aria-label="ProofWork home"><span className="grid size-9 place-items-center rounded-xl bg-accent-400 text-navy-950"><ShieldCheck size={20} strokeWidth={2.5} /></span><span className="text-lg font-semibold tracking-tight">proofwork<span className="text-accent-400">.</span></span></Link><p className="mt-3 text-sm leading-5 text-white/60">Trusted proof of what you can do, grounded in real work.</p></div>
+            <div className="max-w-xs"><BrandLogo theme="dark" /><p className="mt-3 text-sm leading-5 text-white/60">Trusted proof of what you can do, grounded in real work.</p></div>
             <nav aria-label="Explore ProofWork"><h2 className="text-sm font-semibold">Explore</h2><ul className="mt-3 space-y-2 text-sm text-white/60"><li><a className="transition hover:text-white" href="#how-it-works">How it works</a></li><li><a className="transition hover:text-white" href="#for-learners">For learners</a></li><li><a className="transition hover:text-white" href="#for-employers">For employers</a></li></ul></nav>
             <nav aria-label="Your account"><h2 className="text-sm font-semibold">Your account</h2><ul className="mt-3 space-y-2 text-sm text-white/60"><li><Link className="whitespace-nowrap transition hover:text-white" href="/login">Log in</Link></li><li><Link className="whitespace-nowrap transition hover:text-white" href="/register">Create your portfolio</Link></li><li><Link className="whitespace-nowrap transition hover:text-white" href="/forgot-password">Reset your password</Link></li></ul></nav>
             <div><h2 className="text-sm font-semibold">Assessors</h2><Link className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-200 transition hover:text-white" href="/assessor">Explore assessor workspace <ArrowUpRight size={15} /></Link></div>
