@@ -11,7 +11,15 @@ export const auth = betterAuth({
   appName: "ProofWork",
   baseURL: env.BETTER_AUTH_URL,
   ...(env.BETTER_AUTH_SECRET ? { secret: env.BETTER_AUTH_SECRET } : {}),
-  trustedOrigins: [...new Set([env.BETTER_AUTH_URL, env.NEXT_PUBLIC_APP_URL])],
+  trustedOrigins: [
+    ...new Set([
+      env.BETTER_AUTH_URL,
+      env.NEXT_PUBLIC_APP_URL,
+      ...(env.NODE_ENV === "development"
+        ? ["http://localhost:3000", "http://127.0.0.1:3000"]
+        : []),
+    ]),
+  ],
   ...(db
     ? {
         database: drizzleAdapter(db, {

@@ -5,6 +5,7 @@ import { ArrowRight, BriefcaseBusiness, ClipboardCheck, FileCheck2, Plus, Shield
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WorkspaceMenu } from "@/components/dashboard/workspace-menu";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/database";
 import { employerTask, learnerProject, projectSubmission } from "@/lib/database/schema";
@@ -35,7 +36,7 @@ export default async function LearnerDashboardPage({ searchParams }: { searchPar
     <main className="min-h-screen bg-surface-50 text-navy-950">
       <header className="border-b border-surface-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <Link href="/" className="font-semibold tracking-tight">proofwork<span className="text-accent-600">.</span></Link>
+          <BrandLogo compact />
           <nav aria-label="Learner account" className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
             <Button asChild variant="ghost" size="sm"><Link href="/dashboard/assessment" aria-label="Assessments"><ClipboardCheck className="size-4 sm:mr-1.5" /><span className="hidden sm:inline">Assessments</span></Link></Button>
             <WorkspaceMenu kind="learner" />

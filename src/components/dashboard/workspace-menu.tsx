@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, BriefcaseBusiness, Compass, Menu, MessageSquareText, ShieldCheck, Tags, Users } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
+import { ThemeSelector } from "@/components/shared/theme-selector";
 
 const workspaces = [
   { role: "learner", href: "/dashboard", label: "Learner" },
@@ -39,6 +40,8 @@ export function WorkspaceMenu({ kind }: { kind: "learner" | "assessor" | "admin"
         <Menu className="text-navy-800" size={19} aria-hidden="true" />
       </summary>
       <nav aria-label="Workspace menu" className="absolute right-0 top-12 z-30 flex w-56 flex-col gap-1 rounded-xl border border-surface-200 bg-white p-2 shadow-elevated">
+        <ThemeSelector className="w-full justify-between" />
+        <span className="mx-2 my-1 border-t border-surface-200" />
         <Link href="/dashboard/notifications" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-surface-600 hover:bg-surface-50 hover:text-navy-900"><Bell size={15} aria-hidden="true" />Notifications</Link>
         <Link href="/messages" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-surface-600 hover:bg-surface-50 hover:text-navy-900"><MessageSquareText size={15} aria-hidden="true" />Messages</Link>
         <span className="mx-2 my-1 border-t border-surface-200" />

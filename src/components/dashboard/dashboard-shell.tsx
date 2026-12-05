@@ -9,13 +9,13 @@ import {
   FileCheck2,
   LayoutDashboard,
   Plus,
-  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WorkspaceMenu } from "@/components/dashboard/workspace-menu";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
 type DashboardKind = "learner" | "assessor" | "admin";
 type DashboardItem = { label: string; value: string; note: string; icon: LucideIcon };
@@ -97,10 +97,7 @@ export function DashboardShell({ kind, metricsOverride }: { kind: DashboardKind;
     <main className="min-h-screen bg-surface-50 text-navy-950">
       <div className="flex min-h-screen">
         <aside className="hidden w-64 shrink-0 flex-col border-r border-surface-200 bg-white lg:flex">
-          <Link href="/" className="flex h-[72px] items-center gap-2.5 border-b border-surface-200 px-6">
-            <span className="grid size-9 place-items-center rounded-xl bg-navy-950 text-accent-300"><ShieldCheck size={19} /></span>
-            <span className="text-base font-semibold tracking-tight">proofwork<span className="text-accent-600">.</span></span>
-          </Link>
+          <div className="flex h-[72px] items-center border-b border-surface-200 px-6"><BrandLogo compact /></div>
           <div className="px-4 pt-7">
             <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.16em] text-surface-400">Workspace</div>
             <nav aria-label="Workspace navigation" className="space-y-1">
@@ -123,7 +120,7 @@ export function DashboardShell({ kind, metricsOverride }: { kind: DashboardKind;
 
         <div className="min-w-0 flex-1">
           <header className="flex h-[72px] items-center justify-between border-b border-surface-200 bg-white px-5 sm:px-8">
-            <Link href="/" className="flex items-center gap-2 lg:hidden"><ShieldCheck className="text-accent-700" size={20} /><span className="font-semibold">proofwork.</span></Link>
+            <div className="lg:hidden"><BrandLogo compact /></div>
             <div className="hidden text-sm text-surface-500 lg:block">{data.eyebrow}</div>
             <WorkspaceMenu kind={kind} />
           </header>
