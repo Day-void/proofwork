@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, BriefcaseBusiness, Compass, Menu, MessageSquareText, ShieldCheck, Tags, Users } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { ThemeSelector } from "@/components/shared/theme-selector";
+import { DismissibleDetails } from "@/components/shared/dismissible-details";
 
 const workspaces = [
   { role: "learner", href: "/dashboard", label: "Learner" },
@@ -28,7 +29,7 @@ export function WorkspaceMenu({ kind }: { kind: "learner" | "assessor" | "admin"
   }
 
   return (
-    <details className="relative">
+    <DismissibleDetails className="relative">
       <summary aria-label="Open workspace menu" className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-2 py-1.5 text-left hover:bg-surface-50 focus-visible:outline-none">
         <span className="grid size-8 place-items-center rounded-full bg-accent-100 text-xs font-semibold text-accent-800">
           {user?.name?.slice(0, 2).toUpperCase() ?? "PW"}
@@ -88,8 +89,8 @@ export function WorkspaceMenu({ kind }: { kind: "learner" | "assessor" | "admin"
         ))}
         <span className="mx-2 my-1 border-t border-surface-200" />
         <Link href="/" className="rounded-lg px-3 py-2 text-sm text-surface-600 hover:bg-surface-50 hover:text-navy-900">Public site</Link>
-        <button type="button" onClick={signOut} className="rounded-lg px-3 py-2 text-left text-sm text-surface-600 hover:bg-surface-50 hover:text-navy-900">Sign out</button>
+        <button type="button" data-menu-dismiss onClick={signOut} className="rounded-lg px-3 py-2 text-left text-sm text-surface-600 hover:bg-surface-50 hover:text-navy-900">Sign out</button>
       </nav>
-    </details>
+    </DismissibleDetails>
   );
 }

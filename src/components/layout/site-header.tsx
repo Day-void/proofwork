@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronDown, ChevronRight, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeSelector } from "@/components/shared/theme-selector";
+import { DismissibleDetails } from "@/components/shared/dismissible-details";
 import styles from "./site-header.module.css";
 
 const exploreLinks = [
@@ -21,7 +22,7 @@ export function SiteHeader() {
           <a href="#how-it-works" className={styles.navLink}>
             How it works <ChevronDown size={16} aria-hidden="true" />
           </a>
-          <details className={styles.explore}>
+          <DismissibleDetails className={styles.explore}>
             <summary className={styles.exploreSummary}>
               Explore <ChevronDown size={16} aria-hidden="true" />
             </summary>
@@ -32,7 +33,7 @@ export function SiteHeader() {
                 </a>
               ))}
             </div>
-          </details>
+          </DismissibleDetails>
         </nav>
 
         <div className={styles.actions}>
@@ -42,7 +43,7 @@ export function SiteHeader() {
             <Link href="/register">Get started <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </Button>
 
-          <details className={styles.mobileMenu}>
+          <DismissibleDetails className={styles.mobileMenu}>
             <summary aria-label="Open navigation menu" className={styles.mobileTrigger}>
               <Menu size={21} aria-hidden="true" />
             </summary>
@@ -57,7 +58,7 @@ export function SiteHeader() {
                 <Link href="/register">Get started <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </Button>
             </nav>
-          </details>
+          </DismissibleDetails>
         </div>
       </div>
     </header>
