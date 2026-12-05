@@ -12,7 +12,7 @@ export function BrandLogo({ href = "/", theme = "auto", compact = false, classNa
   const lightLogo = (
     <span className="flex items-center gap-2.5">
       <Image src="/icons/proofwork-mark.svg" alt="" width={34} height={34} className="size-8 shrink-0" />
-      <span className="text-base font-semibold tracking-[-0.025em] text-navy-950">
+      <span className="font-serif text-[1.35rem] font-medium tracking-[-0.04em] text-navy-950">
         Proof<span className="text-accent-600">Work</span>
       </span>
     </span>
@@ -23,7 +23,7 @@ export function BrandLogo({ href = "/", theme = "auto", compact = false, classNa
       alt="ProofWork"
       width={compact ? 150 : 210}
       height={compact ? 30 : 42}
-      className="h-auto w-auto"
+      className={compact ? "h-auto w-[150px]" : "h-auto w-[210px]"}
     />
   );
   const content = theme === "auto"

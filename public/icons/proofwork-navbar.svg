@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" role="img" aria-labelledby="title">
   <title id="title">ProofWork</title>
   <g transform="translate(0 4) scale(.40)">
-    <path fill="#F4F3F8" d="M42 28h104c39 0 66 25 66 61 0 23-12 43-32 54l-31 18-28-36 30-18c9-5 14-11 14-19 0-11-8-18-21-18H88v35H42V28Zm0 100h46v100H42v-100Z"/>
-    <path fill="#6D35E8" d="m96 134 31-31 27 27 57-58 33 33-90 91-58-62Z"/>
+    <path fill="#F5F2ED" d="M42 28h104c39 0 66 25 66 61 0 23-12 43-32 54l-31 18-28-36 30-18c9-5 14-11 14-19 0-11-8-18-21-18H88v35H42V28Zm0 100h46v100H42v-100Z"/>
+    <path fill="#B6A8BD" d="M96 134h23l18 34 17-28 17 28 20-34h23l-38 70h-15l-18-30-18 30h-15l-34-70Z"/>
   </g>
-  <text x="112" y="75" font-family="Inter,Arial,sans-serif" font-size="66" font-weight="700" letter-spacing="-2" fill="#F4F3F8">Proof<tspan fill="#7A43F0">Work</tspan></text>
+  <text x="112" y="75" font-family="Georgia, 'Times New Roman', serif" font-size="66" font-weight="500" letter-spacing="-2" fill="#F5F2ED">Proof<tspan fill="#B6A8BD">Work</tspan></text>
 </svg>

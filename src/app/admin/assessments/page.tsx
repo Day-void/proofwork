@@ -3,6 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { WorkspaceHeader } from "@/components/dashboard/workspace-header";
 import { assignAssessor, reviewCalibration } from "@/features/assessment/workflow-actions";
 import { finalizeVerification, revokeVerificationReport } from "@/features/assessment/moderation-actions";
 import { requireRole } from "@/lib/auth/guards";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Assessment operations" };
 
 export default async function AssessmentOperationsPage() {
   const session = await requireRole(["admin", "moderator"]);
-  if (!db) return <main className="min-h-screen bg-surface-50 p-8"><h1 className="text-2xl font-semibold">Assessment operations</h1><p className="mt-2 text-sm text-surface-600">The database is not configured.</p></main>;
+  if (!db) return <main className="min-h-screen bg-surface-50 text-navy-950"><WorkspaceHeader kind="admin" label="Assessment operations" /><div className="p-8"><h1 className="text-2xl font-semibold">Assessment operations</h1><p className="mt-2 text-sm text-surface-600">The database is not configured.</p></div></main>;
 
   const calibrations = await db.select({ calibration: assessorCalibration, assessorName: user.name, assessorEmail: user.email, rubricTitle: rubricVersion.title })
     .from(assessorCalibration).innerJoin(user, eq(assessorCalibration.assessorId, user.id))
@@ -54,7 +55,7 @@ export default async function AssessmentOperationsPage() {
     return { request, roleTitle, rubricTitle, rubricStatus: rubric?.status, reviews, eligible: eligible.filter((assessor) => assessor.id !== request.learnerId) };
   }));
 
-  return <main className="min-h-screen bg-surface-50 text-navy-950"><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+  return <main className="min-h-screen bg-surface-50 text-navy-950"><WorkspaceHeader kind="admin" label="Assessment operations" /><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
     <Badge variant="secondary" className="bg-accent-50 text-accent-800">Assessment operations</Badge><h1 className="mt-3 text-3xl font-semibold tracking-[-.045em]">Calibration and assignments</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-surface-600">Review assessor calibration against each published rubric, then assign calibrated assessors to submitted verification requests.</p>
     <section className="mt-8 rounded-xl border border-surface-200 bg-white"><header className="border-b border-surface-200 px-5 py-4"><h2 className="font-semibold">Calibration submissions</h2><p className="mt-1 text-xs text-surface-500">A reviewer approves calibration before an assessor can receive matching work.</p></header>
       {calibrations.length === 0 ? <p className="p-6 text-sm text-surface-500">No calibration submissions are waiting for review.</p> : <div className="divide-y divide-surface-200">{calibrations.map(({ calibration, assessorName, assessorEmail, rubricTitle }) => <article key={calibration.id} className="p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{assessorName}</h3><p className="mt-1 text-xs text-surface-500">{assessorEmail} · {rubricTitle}</p></div><Badge variant="secondary">Submitted</Badge></div>

@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, CircleDashed } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { WorkspaceHeader } from "@/components/dashboard/workspace-header";
 import {
   activateAssessmentRole,
   publishChallengeDraft,
@@ -30,7 +31,7 @@ function Field({ label, name, value, required = true, multiline = false }: {
 export default async function AssessmentRolesPage() {
   await requireRole(["admin"]);
   if (!db) {
-    return <main className="min-h-screen bg-surface-50 px-5 py-12 text-navy-950"><div className="mx-auto max-w-3xl rounded-xl border border-surface-200 bg-white p-6"><h1 className="text-xl font-semibold">Assessment roles</h1><p className="mt-2 text-sm text-surface-600">The database is not configured, so role setup is unavailable.</p></div></main>;
+    return <main className="min-h-screen bg-surface-50 text-navy-950"><WorkspaceHeader kind="admin" label="Assessment roles" /><div className="mx-auto max-w-3xl px-5 py-12 sm:px-8"><div className="rounded-xl border border-surface-200 bg-white p-6"><h1 className="text-xl font-semibold">Assessment roles</h1><p className="mt-2 text-sm text-surface-600">The database is not configured, so role setup is unavailable.</p></div></div></main>;
   }
 
   const roles = await db.select().from(assessmentRole).orderBy(asc(assessmentRole.title));
@@ -45,6 +46,7 @@ export default async function AssessmentRolesPage() {
   }));
 
   return <main className="min-h-screen bg-surface-50 text-navy-950">
+    <WorkspaceHeader kind="admin" label="Assessment roles" />
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
       <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-surface-600 hover:text-navy-950"><ArrowLeft size={16} /> Administration</Link>
       <div className="mt-6 max-w-3xl"><Badge variant="secondary" className="bg-accent-50 text-accent-800">Assessment setup</Badge><h1 className="mt-3 text-3xl font-semibold tracking-[-.045em]">Role catalog and rubrics</h1><p className="mt-3 text-sm leading-6 text-surface-600">Review the draft role, competency anchors, and practice challenge. A rubric must be published before its challenge, and both must be published before learners can select the role.</p></div>

@@ -7,6 +7,7 @@ import { DismissibleDetails } from "@/components/shared/dismissible-details";
 import styles from "./site-header.module.css";
 
 const exploreLinks = [
+  { href: "#how-it-works", label: "How it works" },
   { href: "#for-learners", label: "For learners" },
   { href: "#for-employers", label: "For employers" },
   { href: "#for-assessors", label: "For assessors" },
@@ -16,11 +17,14 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        <BrandLogo theme="dark" compact className={styles.logo} />
+        <BrandLogo theme="auto" className={styles.logo} />
 
         <nav aria-label="Main navigation" className={styles.desktopNav}>
-          <a href="#how-it-works" className={styles.navLink}>
-            How it works <ChevronDown size={16} aria-hidden="true" />
+          <a href="#for-learners" className={styles.navLink}>
+            For learners
+          </a>
+          <a href="#for-employers" className={styles.navLink}>
+            For employers
           </a>
           <DismissibleDetails className={styles.explore}>
             <summary className={styles.exploreSummary}>
@@ -49,10 +53,9 @@ export function SiteHeader() {
             </summary>
             <nav aria-label="Mobile navigation" className={styles.mobilePanel}>
               <a href="#how-it-works">How it works <ChevronRight size={15} aria-hidden="true" /></a>
-              <span className={styles.mobileLabel}>Explore</span>
-              {exploreLinks.map(({ href, label }) => (
-                <a key={href} href={href}>{label} <ChevronRight size={15} aria-hidden="true" /></a>
-              ))}
+              <a href="#for-learners">For learners <ChevronRight size={15} aria-hidden="true" /></a>
+              <a href="#for-employers">For employers <ChevronRight size={15} aria-hidden="true" /></a>
+              <a href="#for-assessors">For assessors <ChevronRight size={15} aria-hidden="true" /></a>
               <Link href="/login">Log in <ChevronRight size={15} aria-hidden="true" /></Link>
               <Button asChild className={`${styles.getStarted} ${styles.mobileCta}`}>
                 <Link href="/register">Get started <ArrowUpRight size={16} aria-hidden="true" /></Link>

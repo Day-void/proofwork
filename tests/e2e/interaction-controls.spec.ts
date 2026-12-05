@@ -67,7 +67,7 @@ test("desktop Explore menu stays open inside, closes outside and on Escape or na
   await expect(summary).toBeFocused();
 
   await summary.click();
-  await page.getByRole("group", { name: "ProofWork benefits" }).getByText("Build Skills").click();
+  await page.getByRole("group", { name: "What ProofWork helps you do" }).click();
   await expect(menu).not.toHaveAttribute("open");
 
   await summary.click();
@@ -85,7 +85,7 @@ test("mobile navigation supports inside, outside, Escape and link dismissal", as
 
   await summary.click();
   await expect(mobileNavigation).toBeVisible();
-  await mobileNavigation.getByText("Explore", { exact: true }).click();
+  await mobileNavigation.click({ position: { x: 4, y: 4 } });
   await expect(mobileNavigation).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -93,7 +93,7 @@ test("mobile navigation supports inside, outside, Escape and link dismissal", as
   await expect(summary).toBeFocused();
 
   await summary.click();
-  await page.getByRole("group", { name: "ProofWork benefits" }).getByText("Build Skills").click();
+  await page.getByRole("group", { name: "What ProofWork helps you do" }).click();
   await expect(menu).not.toHaveAttribute("open");
 
   await summary.click();
@@ -112,7 +112,7 @@ test.describe("touch navigation", () => {
     await page.getByLabel("Open navigation menu").tap();
     await expect(menu).toHaveAttribute("open", "");
 
-    await page.getByRole("group", { name: "ProofWork benefits" }).getByText("Build Skills").tap();
+    await page.getByRole("group", { name: "What ProofWork helps you do" }).tap();
     await expect(menu).not.toHaveAttribute("open");
   });
 });

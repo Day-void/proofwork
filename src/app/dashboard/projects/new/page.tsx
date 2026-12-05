@@ -4,6 +4,7 @@ import { ArrowLeft, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WorkspaceHeader } from "@/components/dashboard/workspace-header";
 import { requireRole } from "@/lib/auth/guards";
 import { createProject } from "@/features/submissions/actions";
 
@@ -11,8 +12,9 @@ export const metadata: Metadata = { title: "Create a project" };
 
 export default async function NewProjectPage() {
   await requireRole(["learner"]);
-  return <main className="min-h-screen bg-surface-50 px-5 py-10 text-navy-950 sm:px-8 sm:py-14">
-    <div className="mx-auto max-w-2xl">
+  return <main className="min-h-screen bg-surface-50 text-navy-950">
+    <WorkspaceHeader kind="learner" label="Create a project" />
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:px-8 sm:py-14">
       <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-surface-600 hover:text-navy-900"><ArrowLeft size={16} /> Back to workspace</Link>
       <div className="mt-7 rounded-2xl border border-surface-200 bg-white p-6 shadow-subtle sm:p-8">
         <div className="text-xs font-semibold uppercase tracking-[.16em] text-accent-700">Learner portfolio</div>

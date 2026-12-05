@@ -4,8 +4,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { ArrowRight, BriefcaseBusiness, ClipboardCheck, FileCheck2, Plus, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { WorkspaceMenu } from "@/components/dashboard/workspace-menu";
-import { BrandLogo } from "@/components/shared/brand-logo";
+import { WorkspaceHeader } from "@/components/dashboard/workspace-header";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/database";
 import { employerTask, learnerProject, projectSubmission } from "@/lib/database/schema";
@@ -34,15 +33,9 @@ export default async function LearnerDashboardPage({ searchParams }: { searchPar
 
   return (
     <main className="min-h-screen bg-surface-50 text-navy-950">
-      <header className="border-b border-surface-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <BrandLogo compact />
-          <nav aria-label="Learner account" className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
-            <Button asChild variant="ghost" size="sm"><Link href="/dashboard/assessment" aria-label="Assessments"><ClipboardCheck className="size-4 sm:mr-1.5" /><span className="hidden sm:inline">Assessments</span></Link></Button>
-            <WorkspaceMenu kind="learner" />
-          </nav>
-        </div>
-      </header>
+      <WorkspaceHeader kind="learner" label="Learner workspace">
+        <Button asChild variant="ghost" size="sm"><Link href="/dashboard/assessment" aria-label="Assessments"><ClipboardCheck className="size-4 sm:mr-1.5" /><span className="hidden sm:inline">Assessments</span></Link></Button>
+      </WorkspaceHeader>
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
         {query.accessRequestSubmitted === "1" && <div role="status" className="mb-6 rounded-xl border border-accent-200 bg-accent-50 p-4 text-sm leading-6 text-accent-950"><strong>Your workspace request is in.</strong> You can use your learner workspace while an administrator reviews your request. You will need to sign in again after approval.</div>}
         {query.accessRequestFailed === "1" && <div role="alert" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>Your learner account is ready, but the workspace request could not be saved.</strong> Please contact a ProofWork administrator and tell them which workspace you requested. Your account remains a learner until approved.</div>}

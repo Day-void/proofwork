@@ -4,20 +4,20 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'ProofWork — Make your work count',
+    default: 'ProofWork — Skills deserve more than claims',
     template: '%s | ProofWork',
   },
   description:
-    'Turn real projects into trusted proof of what you can do. Get thoughtful human assessment, backed by AI and grounded in your actual work.',
+    'A professional ecosystem where demonstrated skills become recognised qualifications and meaningful opportunities.',
   keywords: ['skills verification', 'assessment', 'web development', 'portfolio', 'proof of work'],
   authors: [{ name: 'ProofWork' }],
   openGraph: {
     type: 'website',
     locale: 'en_US',
     siteName: 'ProofWork',
-    title: 'ProofWork — Verified Skills Assessment',
+    title: 'ProofWork — Skills deserve more than claims',
     description:
-      'Submit real projects. Receive AI-assisted, human-verified assessments. Share verified skill reports.',
+      'Build. Verify. Advance. Turn demonstrated ability into recognised opportunity.',
   },
 };
 

@@ -5,6 +5,7 @@ import { ArrowLeft, BadgeCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { ShareReportControls } from "@/components/reports/share-report-controls";
+import { WorkspaceHeader } from "@/components/dashboard/workspace-header";
 import { setVerificationDiscoverability } from "@/features/assessment/moderation-actions";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
@@ -31,7 +32,7 @@ export default async function LearnerReportPage({ params }: { params: Promise<{ 
   })));
   const shares = await db.select({ id: verificationShare.id, createdAt: verificationShare.createdAt, revokedAt: verificationShare.revokedAt })
     .from(verificationShare).where(eq(verificationShare.requestId, requestId)).orderBy(asc(verificationShare.createdAt));
-  return <main className="min-h-screen bg-surface-50 text-navy-950"><div className="mx-auto max-w-4xl px-5 py-10 sm:px-8"><Link href="/dashboard/assessment" className="inline-flex items-center gap-2 text-sm text-surface-600"><ArrowLeft size={16} /> Assessment requests</Link>
+  return <main className="min-h-screen bg-surface-50 text-navy-950"><WorkspaceHeader kind="learner" label="Skills verification report" /><div className="mx-auto max-w-4xl px-5 py-10 sm:px-8"><Link href="/dashboard/assessment" className="inline-flex items-center gap-2 text-sm text-surface-600"><ArrowLeft size={16} /> Assessment requests</Link>
     <article className="mt-5 rounded-2xl border border-surface-200 bg-white p-6 shadow-subtle sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><Badge variant="secondary" className="bg-emerald-50 text-emerald-800"><BadgeCheck className="mr-1 size-3.5" /> Verified</Badge><h1 className="mt-4 text-3xl font-semibold tracking-[-.04em]">{data.role.title}</h1><p className="mt-2 text-sm text-surface-600">{data.role.targetLevel} · Rubric {data.rubric.title}</p></div><p className="text-xs text-surface-500">Issued {data.request.completedAt?.toLocaleDateString() ?? "recently"}</p></div>
       <p className="mt-5 text-sm leading-6 text-surface-700">{data.role.description}</p><p className="mt-4 whitespace-pre-wrap rounded-lg bg-surface-50 p-4 text-sm leading-6 text-surface-700">{data.request.decisionNote}</p>
       <section className="mt-7"><h2 className="font-semibold">Competency evidence and ratings</h2><p className="mt-1 text-xs text-surface-500">Ratings preserve each assessor’s independent judgment and the evidence reference used.</p><div className="mt-4 space-y-4">{ratings.map(({ review, competencies }, index) => <article key={review.id} className="rounded-xl border border-surface-200 p-4"><h3 className="text-sm font-semibold">Assessor review {index + 1}</h3><ul className="mt-3 divide-y divide-surface-100">{competencies.map(({ rating, criterion }) => <li key={rating.id} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{criterion.title}</strong><Badge variant="secondary">{rating.rating.replaceAll("_", " ")}</Badge></div><p className="mt-1 text-sm leading-6 text-surface-600">{rating.rationale}</p><p className="mt-1 text-xs text-surface-500">Evidence reference: {rating.evidenceReference}</p></li>)}</ul></article>)}</div></section>

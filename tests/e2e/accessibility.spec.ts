@@ -9,7 +9,7 @@ const publicRoutes = [
 
 for (const route of publicRoutes) {
   test(`${route.name} has no automated WCAG 2.2 A/AA violations`, async ({ page }) => {
-    await page.goto(route.path);
+    await page.goto(route.path, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("main")).toBeVisible();
 
     const results = await new AxeBuilder({ page })
@@ -21,7 +21,7 @@ for (const route of publicRoutes) {
 
   test(`${route.name} dark appearance has no automated WCAG 2.2 A/AA violations`, async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem("proofwork-appearance", "dark"));
-    await page.goto(route.path);
+    await page.goto(route.path, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("main")).toBeVisible();
 
     const results = await new AxeBuilder({ page })

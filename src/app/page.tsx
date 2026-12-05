@@ -4,7 +4,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
+  BriefcaseBusiness,
   Check,
+  ChartNoAxesColumnIncreasing,
   CircleDot,
   CirclePlay,
   ClipboardCheck,
@@ -12,11 +14,9 @@ import {
   FileCheck2,
   GraduationCap,
   Layers3,
-  Rocket,
   Sparkles,
   ShieldCheck,
   Target,
-  Users,
 } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
@@ -31,61 +31,70 @@ const steps = [
 
 const competencies = ["Technical execution", "Problem solving", "Communication", "Accessibility", "Quality and reliability", "Role-specific practice"];
 
-const heroFeatures = [
-  { icon: GraduationCap, title: "Build Skills", text: "Learn through projects." },
-  { icon: ShieldCheck, title: "Get Verified", text: "Prove your abilities." },
-  { icon: Rocket, title: "Unlock Opportunities", text: "Connect with employers." },
-  { icon: Users, title: "Grow Together", text: "Join a supportive community." },
-];
-
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-white text-navy-950">
+    <main className="min-h-screen bg-surface-50 text-navy-950">
       <SiteHeader />
 
       <section className={heroStyles.hero}>
-        <Image
-          src="/images/Hero_image.jpeg"
-          alt="Learner in a dark hoodie looking out over a city at sunset, with a laptop, books, coffee mug, and headphones nearby."
-          fill
-          priority
-          sizes="100vw"
-          className={heroStyles.background}
-        />
-        <div aria-hidden="true" className={heroStyles.shade} />
-        <div className={heroStyles.scene}>
+        <div className={heroStyles.heroTop}>
           <div className={heroStyles.copy}>
-            <h1 className={heroStyles.brand}>
-              <span className="sr-only">Make your skills visible. Back them with proof.</span>
-              <Image src="/icons/proofwork-navbar.svg" alt="ProofWork" width={560} height={112} priority />
-            </h1>
-            <p className={heroStyles.tagline}>Learn <span aria-hidden="true">•</span> Build <span aria-hidden="true">•</span> Prove</p>
-            <p className={heroStyles.description}>Gain real skills. Showcase your talent. Step into greater opportunities.</p>
+            <p className={heroStyles.eyebrow}>Verify <span aria-hidden="true">·</span> Develop <span aria-hidden="true">·</span> Get hired</p>
+            <h1 className={heroStyles.title}>Skills deserve<br />more than <em>claims.</em></h1>
+            <p className={heroStyles.description}>A professional platform where demonstrated ability becomes recognised opportunity.</p>
             <div className={heroStyles.actions}>
               <Button asChild size="lg" className={heroStyles.primaryAction}>
-                <Link href="/register">Create your portfolio <ArrowRight className="ml-2 size-4" /></Link>
+                <Link href="/register">Start your journey <ArrowRight className="ml-2 size-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className={heroStyles.secondaryAction}>
-                <a href="#how-it-works">See how it works <CirclePlay size={19} aria-hidden="true" /></a>
+                <a href="#how-it-works"><CirclePlay size={18} aria-hidden="true" /> How it works</a>
               </Button>
+            </div>
+            <div className={heroStyles.proofPoints} role="group" aria-label="What ProofWork helps you do">
+              <div><ShieldCheck aria-hidden="true" /><span>Trusted<br />verification</span></div>
+              <div><BriefcaseBusiness aria-hidden="true" /><span>Real<br />opportunities</span></div>
+              <div><ChartNoAxesColumnIncreasing aria-hidden="true" /><span>Career<br />growth</span></div>
             </div>
           </div>
 
-          <div className={heroStyles.features} role="group" aria-label="ProofWork benefits">
-            {[heroFeatures.slice(0, 2), heroFeatures.slice(2)].map((column, columnIndex) => (
-              <ul key={columnIndex} className={heroStyles.featureColumn}>
-                {column.map(({ icon: Icon, title, text }) => (
-                  <li key={title} className={heroStyles.feature}>
-                    <span className={heroStyles.featureIcon}><Icon size={30} aria-hidden="true" /></span>
-                    <span className={heroStyles.featureCopy}>
-                      <span className={heroStyles.featureTitle}>{title}</span>
-                      <span className={heroStyles.featureText}>{text}</span>
-                    </span>
-                    <span className={heroStyles.featureArrow} aria-hidden="true"><ArrowRight size={15} /></span>
-                  </li>
-                ))}
-              </ul>
-            ))}
+          <div className={heroStyles.media}>
+            <Image
+              src="/images/hero2.jpeg"
+              alt="Learner working on a software project at a laptop in a calm, sunlit workspace."
+              fill
+              priority
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className={heroStyles.mediaImage}
+            />
+            <div aria-hidden="true" className={heroStyles.mediaShade} />
+            <div className={`${heroStyles.signal} ${heroStyles.skillSignal}`}>
+              <span className={heroStyles.signalIcon}><BadgeCheck aria-hidden="true" /></span>
+              <span><strong>Skill verified</strong><small>Frontend development</small></span>
+            </div>
+            <div className={`${heroStyles.signal} ${heroStyles.jobSignal}`}>
+              <BriefcaseBusiness aria-hidden="true" />
+              <span><strong>Job matched</strong><small>Senior frontend developer</small></span>
+              <ArrowUpRight aria-hidden="true" />
+            </div>
+            <div className={`${heroStyles.signal} ${heroStyles.growthSignal}`}>
+              <ChartNoAxesColumnIncreasing aria-hidden="true" />
+              <span><strong>Grow your career</strong><small>Build. Verify. Advance.</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div className={heroStyles.audience} role="group" aria-label="Built for learners and employers">
+          <div className={heroStyles.audienceIntro}>
+            <p>Built for <em>everyone</em></p>
+            <span>Whether you’re building your skills or hiring great talent, ProofWork bridges the gap.</span>
+          </div>
+          <div className={heroStyles.audienceCard}>
+            <GraduationCap aria-hidden="true" />
+            <span><strong>For learners</strong><small>Showcase your skills, earn credentials and find opportunities.</small></span>
+          </div>
+          <div className={heroStyles.audienceCard}>
+            <BriefcaseBusiness aria-hidden="true" />
+            <span><strong>For employers</strong><small>Discover verified talent and build stronger teams.</small></span>
           </div>
         </div>
       </section>
@@ -128,7 +137,7 @@ export default function HomePage() {
             <nav aria-label="Your account"><h2 className="text-sm font-semibold">Your account</h2><ul className="mt-3 space-y-2 text-sm text-white/60"><li><Link className="whitespace-nowrap transition hover:text-white" href="/login">Log in</Link></li><li><Link className="whitespace-nowrap transition hover:text-white" href="/register">Create your portfolio</Link></li><li><Link className="whitespace-nowrap transition hover:text-white" href="/forgot-password">Reset your password</Link></li></ul></nav>
             <div><h2 className="text-sm font-semibold">Assessors</h2><Link className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-200 transition hover:text-white" href="/assessor">Explore assessor workspace <ArrowUpRight size={15} /></Link></div>
           </div>
-          <div className="flex flex-col gap-2 border-t border-white/10 py-3 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 ProofWork. Skills deserve proof.</span><span>Real work. Clear evidence. Human judgment.</span></div>
+          <div className="flex flex-col gap-2 border-t border-white/10 py-3 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 ProofWork. Skills deserve more than claims.</span><span>Build. Verify. Advance.</span></div>
         </div>
       </footer>
     </main>

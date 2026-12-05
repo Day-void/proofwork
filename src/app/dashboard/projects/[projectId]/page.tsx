@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EvidenceFileUploader } from "@/components/submissions/evidence-file-uploader";
+import { WorkspaceHeader } from "@/components/dashboard/workspace-header";
 import { env } from "@/config/env";
 import { addEvidenceLink, saveSubmissionDraft, startSubmission, submitSubmission } from "@/features/submissions/actions";
 import { requireRole } from "@/lib/auth/guards";
@@ -34,8 +35,9 @@ export default async function LearnerProjectPage({ params, searchParams }: {
   const draft = versions.find((version) => version.status === "draft");
   const query = await searchParams;
 
-  return <main className="min-h-screen bg-surface-50 px-5 py-8 text-navy-950 sm:px-8 sm:py-12">
-    <div className="mx-auto max-w-4xl">
+  return <main className="min-h-screen bg-surface-50 text-navy-950">
+    <WorkspaceHeader kind="learner" label="Project submissions" />
+    <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8 sm:py-12">
       <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-surface-600 transition hover:text-navy-900"><ArrowLeft size={16} /> Back to projects</Link>
       <header className="mt-6 rounded-2xl border border-surface-200 bg-white p-6 shadow-subtle sm:p-8">
         <Badge variant="secondary" className="bg-accent-50 text-accent-800">{project.skillArea}</Badge>

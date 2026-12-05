@@ -1,51 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-test("desktop homepage centers the hero between symmetrical feature columns", async ({ page }) => {
+test("desktop homepage presents the brand, proof points, and working learner image together", async ({ page }) => {
   await page.setViewportSize({ width: 1365, height: 768 });
   await page.goto("/");
 
-  const columns = page.getByRole("group", { name: "ProofWork benefits" }).getByRole("list");
-  await expect(columns).toHaveCount(2);
-  await expect(columns.nth(0).getByRole("listitem")).toHaveText([
-    /Build SkillsLearn through projects\./,
-    /Get VerifiedProve your abilities\./,
-  ]);
-  await expect(columns.nth(1).getByRole("listitem")).toHaveText([
-    /Unlock OpportunitiesConnect with employers\./,
-    /Grow TogetherJoin a supportive community\./,
-  ]);
+  const heading = page.getByRole("heading", { level: 1, name: /Skills deserve more than claims/ });
+  const heroImage = page.getByRole("img", { name: /Learner working on a software project/ });
+  await expect(heading).toBeVisible();
+  await expect(heroImage).toBeVisible();
+  await expect(page.getByRole("group", { name: "What ProofWork helps you do" })).toContainText(/Trusted\s*verification/);
+  await expect(page.getByRole("group", { name: "Built for learners and employers" })).toContainText("For learners");
+  await expect(page.getByRole("group", { name: "Built for learners and employers" })).toContainText("For employers");
 
-  const cardBoxes = await Promise.all(
-    [0, 1].flatMap((column) =>
-      [0, 1].map((row) => columns.nth(column).getByRole("listitem").nth(row).boundingBox()),
-    ),
-  );
-  const boxes = cardBoxes.filter((box): box is NonNullable<typeof box> => box !== null);
-  expect(boxes).toHaveLength(4);
-  expect(Math.max(...boxes.map(({ width }) => width)) - Math.min(...boxes.map(({ width }) => width))).toBeLessThan(1);
-  expect(Math.max(...boxes.map(({ height }) => height)) - Math.min(...boxes.map(({ height }) => height))).toBeLessThan(1);
-  expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(1);
-  expect(Math.abs(boxes[1].y - boxes[3].y)).toBeLessThan(1);
-
-  const copy = await page.locator("h1").evaluate((element) => {
-    const box = element.closest("div")?.getBoundingClientRect();
-    return box && { x: box.x, y: box.y, width: box.width, height: box.height };
-  });
-  expect(copy).not.toBeNull();
-  for (const card of boxes) {
-    const overlaps = card.x < copy!.x + copy!.width
-      && card.x + card.width > copy!.x
-      && card.y < copy!.y + copy!.height
-      && card.y + card.height > copy!.y;
-    expect(overlaps).toBe(false);
-  }
+  const headingBox = await heading.boundingBox();
+  const imageBox = await heroImage.boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(imageBox).not.toBeNull();
+  expect(headingBox!.x + headingBox!.width).toBeLessThanOrEqual(imageBox!.x + 1);
 
   await page.getByRole("navigation", { name: "Main navigation" }).getByText("Explore", { exact: true }).click();
   const exploreMenu = page.getByRole("navigation", { name: "Main navigation" }).locator("details");
   await expect(exploreMenu.getByRole("link", { name: "For learners" })).toBeVisible();
   await expect(exploreMenu.getByRole("link", { name: "For employers" })).toBeVisible();
   await expect(exploreMenu.getByRole("link", { name: "For assessors" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Get started/ })).toHaveAttribute("href", "/register");
+  await expect(page.getByRole("link", { name: /Start your journey/ })).toHaveAttribute("href", "/register");
 });
 
 for (const viewport of [
@@ -56,7 +34,8 @@ for (const viewport of [
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
 
-    await expect(page.getByRole("group", { name: "ProofWork benefits" }).getByRole("listitem")).toHaveCount(4);
+    await expect(page.getByRole("heading", { level: 1, name: /Skills deserve more than claims/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Learner working on a software project/ })).toBeVisible();
     const widths = await page.evaluate(() => ({
       document: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
